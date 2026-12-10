@@ -41,6 +41,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 </style>
 <style>
 .hrow .hedit{cursor:default}
+#tR,#rep{display:none!important}
 .plogout{margin-top:10px;border:0;background:none;color:var(--mute);font:600 12px var(--ui);text-decoration:underline;cursor:pointer}
 .gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#EFF2F9}
 .gate .gbox{display:flex;flex-direction:column;align-items:center;gap:18px;padding:40px 44px;border:2px solid #29333c;border-radius:18px;background:#fff}
@@ -1793,7 +1794,7 @@ function runRep(){
   $('#repBody').innerHTML=`  ${ends.length?ends.map((x,i)=>repItem(x,'ends',i)).join(''):'<p class="ok0">없음</p>'}`;
   showHL();
 }
-function repSoon(){clearTimeout(repT);repT=setTimeout(runRep,500)}
+function repSoon(){}
 $('#repBody').addEventListener('click',e=>{
   const b=e.target.closest('.rit');if(!b)return;const it=repRes[b.dataset.g][+b.dataset.i];
   if(repSel===it)repIdx++;else{repSel=it;repIdx=0}
