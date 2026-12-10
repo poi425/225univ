@@ -2,7 +2,8 @@
 (function(){
   const C=window.UNIV_CONFIG||{};
   if(!window.supabase||!C.url||!C.anonKey||/YOUR-/.test(C.url+C.anonKey)){console.warn('univ225: config.js를 채워 주세요');return}
-  const sb=window.supabase.createClient(C.url,C.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+  let U=String(C.url).trim();try{U=new URL(U).origin}catch(e){}
+  const sb=window.supabase.createClient(U,String(C.anonKey).trim(),{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
   window.__sb=sb;
   const VIEW=/^#s-/.test(location.hash);
   let session=null;
