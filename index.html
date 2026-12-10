@@ -42,6 +42,22 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <style>
 .hrow .hedit{cursor:default}
 .hnew{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#newWork{display:none!important}
+.tree .row .fd{width:17px;height:17px;flex:none;color:var(--ink)!important;fill:transparent!important}
+.tree .grow .nm{font-weight:700!important}
+.tree .gul{position:relative;list-style:none;margin:2px 0 4px 18px;padding-left:8px}
+.tree .gul::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1.5px;background:var(--edge);opacity:.3}
+.tree .dl{list-style:none;margin:4px 0 0;padding:0}
+.adddoc{display:grid;place-items:center;width:30px;height:30px;margin:8px 0 0 10px;padding:0;border-radius:8px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);cursor:pointer}
+.adddoc svg{width:15px;height:15px}
+.adddoc:hover{background:var(--dark);color:#fff}
+.adddoc.dropin{outline:1.5px dashed var(--edge);outline-offset:3px}
+.tree .crow{padding-left:10px}
+.tree .crow,.tree .grow{min-height:32px!important;border-radius:8px}
+.tree .crow .nm,.tree .grow .nm{padding:5px 0!important}
+.tree .crow .acts button,.tree .grow .acts button,.tree .grow .tg{width:26px;height:26px}
+.tree .dl>li,.tree .gul>li{margin:1px 0}
+.tree .gul{margin:1px 0 3px 18px!important}
 .tree .row[draggable=true]{cursor:grab}
 .tree .row.dragging{opacity:.4}
 .tree .row.dropb{box-shadow:inset 0 2px 0 var(--edge)!important}
@@ -297,7 +313,7 @@ b.pname{display:block;font:800 17px/1.2 var(--ui);color:var(--ink);background:no
       </div>
     <div class="edp" id="edp">
       <div class="wpage">
-        <div class="spw"><div class="spage" id="spage" hidden></div><div class="dvo" id="dvo" hidden><input id="ct" placeholder="장 제목" autocomplete="off" spellcheck="false"></div></div>
+        <div class="spw"><div class="spage" id="spage" hidden></div><div class="dvo" id="dvo" hidden><input id="ct" placeholder="챕터 제목" autocomplete="off" spellcheck="false"></div></div>
         <div class="sheet" id="sheet">
           <div class="clip" id="clip"><div class="flow" id="flow">
             <div id="cgap"></div><div id="tx" class="tx" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문" spellcheck="false" data-ph="본문"></div>
@@ -831,6 +847,11 @@ const findW=id=>S.works.find(w=>w.id===id);
 const findM=(w,id)=>w&&w.manus.find(m=>m.id===id);
 const W_=()=>findW(S.cur.w);
 const isDocW=w=>!!(w&&w.doc);
+const grpOf=(m,c)=>m&&c&&c.g?(m.groups||[]).find(g=>g.id===c.g)||null:null;
+const firstInGrp=(m,c)=>{if(!grpOf(m,c))return false;const i=m.chapters.indexOf(c);return i===0||m.chapters[i-1].g!==c.g};
+function cleanGroups(m){if(!m)return;const used=new Set(m.chapters.map(c=>c.g).filter(Boolean));m.groups=(m.groups||[]).filter(g=>used.has(g.id));m.chapters.forEach(c=>{if(c.g&&!m.groups.some(g=>g.id===c.g))delete c.g})}
+function nextGrpName(m){let n=1;const names=new Set((m.groups||[]).map(g=>g.title));while(names.has(`신규챕터 (${n})`))n++;return `신규챕터 (${n})`}
+function blockOf(m,c){const ch=m.chapters,i=ch.indexOf(c);if(!c.g)return [i,i+1];let a=i,b=i+1;while(a>0&&ch[a-1].g===c.g)a--;while(b<ch.length&&ch[b].g===c.g)b++;return [a,b]}
 const M_=()=>findM(W_(),S.cur.m);
 const C_=()=>{const m=M_();return m&&m.chapters.find(c=>c.id===S.cur.c)};
 function fixCur(){
@@ -842,7 +863,9 @@ function fixCur(){
     else x.layout={...DEF,...x.layout};
     x.layout.head='0';
     if(x.layout.font==='KoPubWorld Batang Light')x.layout.font='KoPubWorld Batang';
-    x.manus.forEach(mm=>{mm.layout=x.layout});
+    x.manus.forEach(mm=>{mm.layout=x.layout;
+      if(!mm.v2){mm.groups=[];if(!x.doc)mm.chapters.forEach(c=>{const g={id:uid(),title:c.title||''};c.g=g.id;mm.groups.push(g)});mm.v2=1}
+      if(!Array.isArray(mm.groups))mm.groups=[];});
   });
 }
 
@@ -1005,15 +1028,16 @@ function paginate(w,m){
     y+=fs*1.6;for(const t of tl(m.title||'',fs*1.05,400)){p.it.push({...t,y});y+=fs*1.7}
     np(null).blank=true;
   }
-  const DOC=isDocW(w);
+  const DOC=isDocW(w);let gi=0,prevG=null;
   m.chapters.forEach((c,ci)=>{
-    if(DOC){np(c);pg.open=true}else{
+    const GG=DOC?null:grpOf(m,c),newG=!!GG&&c.g!==prevG;prevG=GG?c.g:null;
+    if(!newG){np(c);pg.open=true}else{gi++;
     np(c);if(L.recto==='1'&&pages.length%2===0){pg.blank=true;np(c)}
-    pg.open=true;pg.div=true;
+    pg.open=true;pg.div=true;pg.g=GG.id;
     {const ls=fs*.85,ts=fs*1.7,es=fs*.85,dv={};let y=th*L.drop/100;
     const DF='KoPubWorld Dotum',r=L.ls/100;
-    if(L.label!=='none'){const s=L.label==='kor'?`제${ci+1}장`:String(ci+1).padStart(2,'0');pg.it.push({k:'t',s,size:ls,wt:700,x:0,y,ls:ls*r,col:'#555',font:DF});y+=ls*2.4}
-    const tf=measurer(DF,ts,700,ts*r),tls=breakPara(c.title||'',{tw,ind:0,mw:tf,sp:tf(' '),wrap:'word',justify:false});
+    if(L.label!=='none'){const s=L.label==='kor'?`제${gi}장`:String(gi).padStart(2,'0');pg.it.push({k:'t',s,size:ls,wt:700,x:0,y,ls:ls*r,col:'#555',font:DF});y+=ls*2.4}
+    const tf=measurer(DF,ts,700,ts*r),tls=breakPara(GG.title||'',{tw,ind:0,mw:tf,sp:tf(' '),wrap:'word',justify:false});
     dv.title={y,size:ts,ls:ts*r,font:DF};tls.forEach((t,i)=>pg.it.push({k:'t',s:t.s,size:ts,wt:700,x:0,y:y+i*ts*1.45,ls:ts*r,ttl:1,font:DF}));
     pg.dv=dv;}
     np(c);row=bodyRow(th,lh);if(row>=npl)row=0;}
@@ -1183,7 +1207,7 @@ function updNav(){
   markStrip($('#strip'),cp);
 }
 function buildStrip(sp=$('#strip'),c=cols(),page=cp){
-  const key=R,sig=c+':'+R.pages.length+':'+JSON.stringify(R.L)+':'+(M_()&&M_().id);
+  const key=R,sig=c+':'+R.pages.map(p=>(p.div?'d':p.blank?'b':'')+(p.ch?p.ch.id:'')+(p.div&&p.dv?'|'+((M_()&&(M_().groups||[]).find(g=>g.id===p.g))||{}).title:'')).join(',')+':'+JSON.stringify(R.L)+':'+(M_()&&M_().id);
   if(sp._key!==key&&sp._sig===sig){
     sp._key=key;const cur=C_();
     sp.querySelectorAll('canvas').forEach(cv=>{const i=+cv.dataset.i,p=R.pages[i];if(!cv.dataset.done)return;if(mode==='write'&&p&&p.ch!==cur)return;drawPage(cv.getContext('2d'),R,i,cv.width/R.G.W)});
@@ -1260,10 +1284,18 @@ function renderTree(){
   }else{
     const w=findW(snav.w);
     if(isDocW(w)){$('#tree').innerHTML=`<button class="back" data-a="back">${ic('cl')}<span>모든 작품</span></button><div class="row fh" data-k="w" data-id="${w.id}">${DOCI}<b class="nm">${esc(w.title||'제목 없는 문서')}</b>${acts('문서')}</div>`;return}
-    h=`<button class="back" data-a="back">${ic('cl')}<span>모든 작품</span></button><div class="row fh" data-k="w" data-id="${w.id}">${FOLD}<b class="nm">${esc(w.title||'제목 없는 작품')}</b>${acts('작품')}</div>`;
-    h+=`<ul>${w.manus.map(m=>{
-      const open=m.open!=null?m.open:m.id===S.cur.m;
-      return `<li><div draggable="true" class="row mrow${m.id===S.cur.m?' on':''}" data-k="m" data-id="${m.id}" data-w="${w.id}"><button class="tg" data-a="toggle" aria-label="${open?'접기':'펼치기'}">${ic(open?'down':'cr')}</button><span class="nm" data-a="openm" tabindex="0">${esc(m.title||'제목 없는 원고')}</span>${acts('원고')}</div>${open?`<ul>${m.chapters.map((c,i)=>`<li><div draggable="true" class="row crow${c.id===S.cur.c&&!fmOn?' on':''}" data-k="c" data-id="${c.id}" data-m="${m.id}" data-w="${w.id}"><span class="no">${i+1}</span><span class="nm" data-a="openc" tabindex="0">${esc(c.title||'제목 없음')}</span><span class="acts"><button data-a="up" aria-label="위로">${ic('up')}</button><button data-a="down" aria-label="아래로">${ic('down')}</button><button data-a="del" aria-label="장 삭제" title="장 삭제">${ic('trash')}</button></span></div></li>`).join('')}</ul><button class="addc" data-a="addc" data-m="${m.id}" data-w="${w.id}">${ic('plus')}새 장</button>`:''}</li>`}).join('')}</ul><button class="addc addm" data-a="addm2" data-w="${w.id}">${ic('plus')}새 원고</button>`;
+    h=`<button class="back" data-a="back">${ic('cl')}<span>모든 작품</span></button><div class="row fh" data-k="w" data-id="${w.id}">${FOLD}<b class="nm">${esc(w.title||'제목 없는 작품')}</b><span class="acts"><button data-a="ren" title="이름 바꾸기" aria-label="이름 바꾸기">${ic('pen')}</button></span></div>`;
+    const PEN=`<button data-a="ren" title="이름 바꾸기" aria-label="이름 바꾸기">${ic('pen')}</button>`;
+    const docRow=(m,c,inG)=>`<li><div draggable="true" class="row crow${inG?' ing':''}${c.id===S.cur.c?' on':''}" data-k="c" data-id="${c.id}" data-m="${m.id}" data-w="${w.id}">${DOCI}<span class="nm" data-a="openc" tabindex="0">${esc(c.title||'제목 없음')}</span><span class="acts">${PEN}<button data-a="del" title="문서 삭제" aria-label="문서 삭제">${ic('trash')}</button></span></div></li>`;
+    const list=m=>{let o='',i=0;const ch=m.chapters;
+      while(i<ch.length){const c=ch[i],G=grpOf(m,c);
+        if(!G){o+=docRow(m,c,false);i++;continue}
+        let j=i;while(j<ch.length&&ch[j].g===c.g)j++;const open=G.open!==false;
+        o+=`<li><div draggable="true" class="row grow" data-k="g" data-id="${G.id}" data-m="${m.id}" data-w="${w.id}"><button class="tg" data-a="toggle" aria-label="${open?'접기':'펼치기'}">${ic(open?'down':'cr')}</button>${FOLD}<span class="nm" data-a="openg" tabindex="0">${esc(G.title||'제목 없음')}</span><span class="acts">${PEN}<button data-a="ungroup" title="폴더 풀기" aria-label="폴더 풀기">${ic('x')}</button></span></div>${open?`<ul class="gul">${ch.slice(i,j).map(x=>docRow(m,x,true)).join('')}</ul>`:''}</li>`;i=j}
+      return `<ul class="dl">${o}</ul>`};
+    if(w.manus.length>1)h+=`<ul>${w.manus.map(m=>{const open=m.open!=null?m.open:m.id===S.cur.m;return `<li><div draggable="true" class="row mrow${m.id===S.cur.m?' on':''}" data-k="m" data-id="${m.id}" data-w="${w.id}"><button class="tg" data-a="toggle" aria-label="${open?'접기':'펼치기'}">${ic(open?'down':'cr')}</button><span class="nm" data-a="openm" tabindex="0">${esc(m.title||'제목 없는 원고')}</span>${acts('원고')}</div>${open?list(m):''}</li>`}).join('')}</ul>`;
+    else if(w.manus[0])h+=list(w.manus[0]);
+    h+=`<button class="adddoc" data-a="adddoc" data-w="${w.id}" title="새 문서" aria-label="새 문서">${ic('plus')}</button>`;
   }
   $('#tree').innerHTML=h;
 }
@@ -1300,6 +1332,11 @@ $('#tree').addEventListener('click',async e=>{
   if(a==='back'){snav={lvl:'works'};renderTree();setMode('home');return}
   if(a==='addm2'){const w=findW(t.dataset.w),c={id:uid(),title:'1장'},m={id:uid(),title:'새 원고',layout:lay(),chapters:[c]};w.manus.push(m);B[c.id]='';S.cur={w:w.id,m:m.id,c:c.id};touchCh(c.id);m.open=true;snav={lvl:'work',w:w.id};openCur(false);const r=$(`.row[data-k="m"][data-id="${m.id}"]`);r&&rename(r,m);return}
   if(a==='addc'){const w=findW(t.dataset.w),m=findM(w,t.dataset.m);const c={id:uid(),title:`${m.chapters.length+1}장`};m.chapters.push(c);B[c.id]='';S.cur={w:w.id,m:m.id,c:c.id};touchCh(c.id);openCur();setTimeout(()=>$('#ct').select(),30);return}
+  if(a==='adddoc'){const w=findW(t.dataset.w);if(!w)return;let m=(S.cur.w===w.id&&M_())||w.manus[0];
+    if(!m){m={id:uid(),title:'원고',layout:{...(w.layout||lay())},chapters:[],v2:1,groups:[]};w.manus.push(m)}
+    const c={id:uid(),title:'새 문서'};m.chapters.push(c);B[c.id]='';S.cur={w:w.id,m:m.id,c:c.id};touchCh(c.id);if(mode!=='write')setMode('write');openCur(false);
+    const r=$(`.crow[data-id="${c.id}"]`);r&&rename(r,c);return}
+  if(!row)return;
   if(row.dataset.k==='f'){
     const w=findW(row.dataset.w),m=findM(w,row.dataset.m);if(!m)return;
     if(a==='tptog'){m.layout.titlePage=m.layout.titlePage==='1'?'0':'1';afterLay();renderTree();return}
@@ -1330,44 +1367,71 @@ $('#tree').addEventListener('click',async e=>{
     if(a==='del'){if(!await askType('원고 삭제',`‘${m.title}’의 장 ${m.chapters.length}개가 모두 지워지고 되돌릴 수 없어요. 삭제하려면 원고 이름을 똑같이 입력하세요.`,m.title||''))return;
       m.chapters.forEach(c=>{dirty.del.add(c.id);delete B[c.id]});w.manus=w.manus.filter(x=>x!==m);touchMeta();openCur();return}
   }
+  if(k==='g'){const m=findM(w,row.dataset.m),G=m&&(m.groups||[]).find(g=>g.id===id);if(!G)return;
+    if(a==='toggle'){G.open=G.open===false;renderTree();dirty.meta=true;scheduleSave();return}
+    if(a==='openg'){const f=m.chapters.find(c=>c.g===G.id);if(!f)return;S.cur={w:w.id,m:m.id,c:f.id};pendingDiv=f.id;if(mode!=='write')setMode('write');openCur();return}
+    if(a==='ren')return rename(row,G,()=>{const c=C_();if(c&&c.g===G.id)ct.value=G.title||''});
+    if(a==='ungroup'){m.chapters.forEach(c=>{if(c.g===G.id)delete c.g});cleanGroups(m);touchMeta();openCur(false);return}
+    return}
   if(k==='c'){
     const m=findM(w,row.dataset.m),i=m.chapters.findIndex(c=>c.id===id),c=m.chapters[i];
+    if(a==='ren')return rename(row,c);
     if(a==='openc'){S.cur={w:w.id,m:m.id,c:c.id};pendingDiv=c.id;if(mode!=='write')setMode('write');openCur();return}
     if(a==='up'||a==='down'){const j=i+(a==='up'?-1:1);if(j<0||j>=m.chapters.length)return;[m.chapters[i],m.chapters[j]]=[m.chapters[j],m.chapters[i]];touchMeta();renderTree();relayoutSoon(20);return}
-    if(a==='del'){if(!await ask('이 장을 삭제할까요?',`‘${c.title||'제목 없음'}’ 장의 본문(${fmt(cnt(B[c.id]||'').a)}자)이 지워집니다.`,'삭제',true))return;
-      m.chapters.splice(i,1);dirty.del.add(c.id);delete B[c.id];if(!m.chapters.length){const n={id:uid(),title:'1장'};m.chapters.push(n);B[n.id]='';dirty.ch.add(n.id)}touchMeta();openCur();return}
+    if(a==='del'){if(!await ask('이 문서를 삭제할까요?',`‘${c.title||'제목 없음'}’ 문서의 본문(${fmt(cnt(B[c.id]||'').a)}자)이 지워집니다.`,'삭제',true))return;
+      m.chapters.splice(i,1);dirty.del.add(c.id);delete B[c.id];cleanGroups(m);if(!m.chapters.length){const n={id:uid(),title:'새 문서'};m.chapters.push(n);B[n.id]='';dirty.ch.add(n.id)}touchMeta();openCur();return}
   }
 });
-/* ---------- drag to reorder ---------- */
+/* ---------- drag to reorder / group ---------- */
 let dragI=null;
 const dropClear=()=>document.querySelectorAll('.tree .dropb,.tree .dropa,.tree .dropin').forEach(x=>x.classList.remove('dropb','dropa','dropin'));
-$('#tree').addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.row[draggable=true]');if(!r){return}
+$('#tree').addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.row[draggable=true]');if(!r)return;
   dragI={k:r.dataset.k,id:r.dataset.id,m:r.dataset.m,w:r.dataset.w};r.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',r.dataset.id)}catch(_){}});
-$('#tree').addEventListener('dragend',e=>{dragI=null;dropClear();document.querySelectorAll('.tree .dragging').forEach(x=>x.classList.remove('dragging'))});
+$('#tree').addEventListener('dragend',()=>{dragI=null;dropClear();document.querySelectorAll('.tree .dragging').forEach(x=>x.classList.remove('dragging'))});
 function dropTarget(e){
-  if(!dragI)return null;const r=e.target.closest('.row');if(!r||r.dataset.id===dragI.id)return null;
-  const rc=r.getBoundingClientRect(),after=e.clientY>rc.top+rc.height/2;
-  if(dragI.k==='c'&&r.dataset.k==='c')return {r,mode:after?'a':'b'};
-  if(dragI.k==='c'&&r.dataset.k==='m')return {r,mode:'in'};
-  if(dragI.k==='m'&&r.dataset.k==='m')return {r,mode:after?'a':'b'};
-  return null;
+  if(!dragI)return null;
+  const ad=e.target.closest('.adddoc');if(ad&&(dragI.k==='c'||dragI.k==='g'))return {r:ad,mode:'end'};
+  const r=e.target.closest('.row');if(!r||r.dataset.id===dragI.id)return null;const k=r.dataset.k;
+  const rc=r.getBoundingClientRect(),y=(e.clientY-rc.top)/rc.height;
+  if(dragI.k==='m')return k==='m'?{r,mode:y>.5?'a':'b'}:null;
+  if(k!=='c'&&k!=='g')return null;
+  if(dragI.k==='g'){if(k==='c'){const m=findM(findW(dragI.w),r.dataset.m),c=m&&m.chapters.find(x=>x.id===r.dataset.id);if(c&&c.g===dragI.id)return null}return {r,mode:y>.5?'a':'b'}}
+  if(k==='g')return {r,mode:y<.3?'b':'in'};
+  return {r,mode:y<.28?'b':y>.72?'a':'in'};
 }
-$('#tree').addEventListener('dragover',e=>{const t=dropTarget(e);dropClear();if(!t)return;e.preventDefault();e.dataTransfer.dropEffect='move';t.r.classList.add(t.mode==='in'?'dropin':t.mode==='a'?'dropa':'dropb')});
+$('#tree').addEventListener('dragover',e=>{const t=dropTarget(e);dropClear();if(!t)return;e.preventDefault();e.dataTransfer.dropEffect='move';t.r.classList.add(t.mode==='in'||t.mode==='end'?'dropin':t.mode==='a'?'dropa':'dropb')});
 $('#tree').addEventListener('dragleave',e=>{if(!$('#tree').contains(e.relatedTarget))dropClear()});
 $('#tree').addEventListener('drop',e=>{const t=dropTarget(e);dropClear();if(!t)return;e.preventDefault();
-  const w=findW(dragI.w);if(!w)return;
+  const w=findW(dragI.w);if(!w)return;const endM=()=>(S.cur.w===w.id&&M_())||w.manus[0];
+  const refill=m=>{if(!m.chapters.length){const n={id:uid(),title:'새 문서'};m.chapters.push(n);B[n.id]='';dirty.ch.add(n.id)}};
   if(dragI.k==='m'){const i=w.manus.findIndex(x=>x.id===dragI.id);if(i<0)return;const [mv]=w.manus.splice(i,1);let j=w.manus.findIndex(x=>x.id===t.r.dataset.id);if(j<0){w.manus.splice(i,0,mv);return}if(t.mode==='a')j++;w.manus.splice(j,0,mv);touchMeta();renderTree();return}
-  const src=findM(w,dragI.m);if(!src)return;const i=src.chapters.findIndex(x=>x.id===dragI.id);if(i<0)return;
-  const dst=findM(w,t.mode==='in'?t.r.dataset.id:t.r.dataset.m);if(!dst)return;
-  const [mv]=src.chapters.splice(i,1);
-  if(t.mode==='in'){dst.chapters.push(mv);dst.open=true}else{let j=dst.chapters.findIndex(x=>x.id===t.r.dataset.id);if(j<0)j=dst.chapters.length;else if(t.mode==='a')j++;dst.chapters.splice(j,0,mv)}
-  if(!src.chapters.length){const n={id:uid(),title:'1장'};src.chapters.push(n);B[n.id]='';dirty.ch.add(n.id)}
-  touchMeta();
-  if(src!==dst){if(S.cur.c===mv.id)S.cur.m=dst.id;else if(S.cur.m===src.id&&!src.chapters.some(x=>x.id===S.cur.c))S.cur.c=src.chapters[0].id;openCur(false)}
-  else{renderTree();relayoutSoon(20)}
+  if(dragI.k==='c'){
+    const src=findM(w,dragI.m);if(!src)return;const i=src.chapters.findIndex(x=>x.id===dragI.id);if(i<0)return;const c=src.chapters.splice(i,1)[0];let dst;
+    const undo=()=>{src.chapters.splice(i,0,c)};
+    if(t.mode==='end'){dst=endM();delete c.g;dst.chapters.push(c)}
+    else if(t.r.dataset.k==='c'){dst=findM(w,t.r.dataset.m);const ref=dst&&dst.chapters.find(x=>x.id===t.r.dataset.id);if(!ref)return undo();const j=dst.chapters.indexOf(ref);
+      if(t.mode==='in'){if(!ref.g){const g={id:uid(),title:nextGrpName(dst)};(dst.groups=dst.groups||[]).push(g);ref.g=g.id}c.g=ref.g;dst.chapters.splice(j+1,0,c)}
+      else{if(ref.g)c.g=ref.g;else delete c.g;dst.chapters.splice(t.mode==='a'?j+1:j,0,c)}}
+    else{dst=findM(w,t.r.dataset.m);const gid=t.r.dataset.id,idx=dst?dst.chapters.map((x,k)=>x.g===gid?k:-1).filter(k=>k>=0):[];if(!idx.length)return undo();
+      if(t.mode==='b'){delete c.g;dst.chapters.splice(idx[0],0,c)}else{c.g=gid;dst.chapters.splice(idx[idx.length-1]+1,0,c);const G=dst.groups.find(g=>g.id===gid);if(G)G.open=true}}
+    cleanGroups(src);if(dst!==src)cleanGroups(dst);refill(src);
+    if(S.cur.c===c.id)S.cur.m=dst.id;else if(!findM(w,S.cur.m)||!M_()||!M_().chapters.some(x=>x.id===S.cur.c))S.cur.c=null;
+    touchMeta();openCur(false);return}
+  if(dragI.k==='g'){
+    const src=findM(w,dragI.m);if(!src)return;const G=(src.groups||[]).find(g=>g.id===dragI.id);if(!G)return;
+    const block=src.chapters.filter(x=>x.g===G.id),rest=src.chapters.filter(x=>x.g!==G.id);let dst,pos;
+    if(t.mode==='end'){dst=endM();pos=null}
+    else{dst=findM(w,t.r.dataset.m);if(!dst)return}
+    const arr=dst===src?rest:dst.chapters;
+    if(pos!==null){const ref=t.r.dataset.k==='c'?arr.find(x=>x.id===t.r.dataset.id):arr.find(x=>x.g===t.r.dataset.id);if(!ref)return;
+      const tmp={chapters:arr};const [a,b]=blockOf(tmp,ref);pos=t.mode==='a'?b:a}else pos=arr.length;
+    arr.splice(pos,0,...block);
+    if(dst===src)src.chapters=arr;else{src.chapters=rest;dst.chapters=arr;src.groups=src.groups.filter(g=>g!==G);(dst.groups=dst.groups||[]).push(G);refill(src)}
+    if(block.some(x=>x.id===S.cur.c))S.cur.m=dst.id;
+    touchMeta();openCur(false);return}
 });
 $('#tree').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.nm'))e.target.click()});
-$('#newWork').onclick=()=>{const c={id:uid(),title:'1장'},m={id:uid(),title:'초고',layout:lay(),chapters:[c]},w={id:uid(),title:'새 작품',open:true,manus:[m]};
+$('#newWork').onclick=()=>{const c={id:uid(),title:'새 문서'},m={id:uid(),title:'초고',layout:lay(),chapters:[c],v2:1,groups:[]},w={id:uid(),title:'새 작품',open:true,manus:[m]};
   S.works.unshift(w);B[c.id]='';S.cur={w:w.id,m:m.id,c:c.id};touchCh(c.id);snav={lvl:'works'};openCur(false);if(mode==='home')renderHome();if(window.innerWidth<=860)$('#side').classList.add('open');const r=$(`.row[data-k="w"][data-id="${w.id}"]`);r&&rename(r,w)};
 
 /* ---------- editor ---------- */
@@ -1404,7 +1468,7 @@ function applyEdStyle(){
   const cl=$('#clip');cl.style.top=(mt-hl)*z+'px';cl.style.width=tw*z+'px';cl.style.height=(npl*lh*z+1)+'px';
   $('#flow').style.cssText=`column-width:${tw*z}px;column-gap:${EG.g}px;width:${tw*z}px`;
   ta.style.fontSize=fs*z+'px';ta.style.lineHeight=lh/fs;ta.style.marginTop='';
-  {let r=isDocW(W_())?0:bodyRow(th,lh);if(r>=npl)r=0;$('#cgap').style.height=r*lh*z+'px'}
+  {let r=firstInGrp(m,C_())?bodyRow(th,lh):0;if(r>=npl)r=0;$('#cgap').style.height=r*lh*z+'px'}
   if($('#spage').hidden)setCol(wk);else if(R&&R.pages[wpg])showStatic(wpg);
   fontSel();$('#tJ').setAttribute('aria-pressed',L.justify==='1');$('#tI').setAttribute('aria-pressed',+L.ind>0);
 }
@@ -1490,7 +1554,7 @@ function rememberPos(){if(!edCh||!$('#spage').hidden)return;POS[edCh]={k:wk,pi:l
 function loadEditor(){
   const c=C_(),m=M_(),same=c&&c.id===edCh,keepK=wk;
   if(!same)rememberPos();
-  ct.disabled=!c;ta.contentEditable=c?'true':'false';ct.value=c?c.title:'';setText(c?(B[c.id]||''):'');
+  ct.disabled=!c;ta.contentEditable=c?'true':'false';ct.value=c?((grpOf(m,c)||c).title||''):'';setText(c?(B[c.id]||''):'');
   applyEdStyle();
   const sv=c&&POS[c.id];
   if(same)wk=keepK;
@@ -1551,8 +1615,10 @@ ta.addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData.getD
 ta.addEventListener('drop',e=>e.preventDefault());
 ta.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&'biu'.includes(e.key.toLowerCase()))e.preventDefault()});
 ta.addEventListener('focus',()=>{if(!ta.firstChild){ta.innerHTML='<p><br></p>';const r=document.createRange();r.setStart(ta.firstChild,0);getSelection().removeAllRanges();getSelection().addRange(r)}});
-ct.addEventListener('input',()=>{const c=C_();if(!c)return;c.title=ct.value;touchMeta();crumbs();
-  const r=$(`.crow[data-id="${c.id}"] .nm`);if(r)r.textContent=c.title||'제목 없음';relayoutSoon(250)});
+ct.addEventListener('input',()=>{const c=C_();if(!c)return;const G=grpOf(M_(),c);
+  if(G){G.title=ct.value;const r=$(`.grow[data-id="${G.id}"] .nm`);if(r)r.textContent=G.title||'제목 없음'}
+  else{c.title=ct.value;const r=$(`.crow[data-id="${c.id}"] .nm`);if(r)r.textContent=c.title||'제목 없음'}
+  touchMeta();crumbs();relayoutSoon(250)});
 ct.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ct.blur()}});
 let cT;const caretSync=()=>{clearTimeout(cT);cT=setTimeout(()=>{if(mode==='write')renderPV()},120)};
 document.addEventListener('selectionchange',()=>{if(mode==='write'&&$('#spage').hidden){const k=caretCol();if(k!=null&&k!==wk){setCol(k);rememberPos()}}const p=caretPos();if(p&&(p.pi!==lastCaret.pi||p.off!==lastCaret.off)){lastCaret=p;caretSync()}});
@@ -1567,7 +1633,7 @@ function stats(chOnly){
   const c=C_(),m=M_();
   if(!c||!m){$('#stat').innerHTML='<span>원고를 선택하세요</span>';return}
   const k=cnt(B[c.id]||'');
-  const cm=$('#cmeta');if(cm)cm.textContent=isDocW(W_())?`${fmt(k.a)}자`:`${m.chapters.indexOf(c)+1}/${m.chapters.length}장 · ${fmt(k.a)}자`;
+  const cm=$('#cmeta');if(cm)cm.textContent=isDocW(W_())?`${fmt(k.a)}자`:`${m.chapters.indexOf(c)+1}/${m.chapters.length} · ${fmt(k.a)}자`;
   let tot={a:0,b:0,s:0};m.chapters.forEach(x=>{const q=cnt(B[x.id]||'');tot.a+=q.a;tot.b+=q.b;tot.s+=q.s});
   $('#stat').innerHTML=`<span>이 장 <b>${fmt(k.a)}</b>자 (공백 제외 ${fmt(k.b)}자) · 원고지 <b>${k.s.toFixed(1)}</b>매</span><span class="sp"></span><span>원고 전체 <b>${fmt(tot.a)}</b>자 · 공백 제외 ${fmt(tot.b)}자 · 원고지 <b>${fmt(Math.ceil(tot.s))}</b>매 · <b>${R?R.pages.length:'—'}</b>쪽 (${esc(SIZES[m.layout.size]?.[0]||'')} ${m.layout.w}×${m.layout.h})</span>`;
 }
@@ -1954,7 +2020,7 @@ async function publishShare(w,m,full){
   const now=m.chapters.map(c=>c.id);
   for(const id of prev)if(!now.includes(id)){try{await db.doc(root+'/ch/'+id).delete()}catch(e){}delete m.sharev[id]}
   m.sharec=now;
-  await db.doc(root).set({title:w.title||'',mtitle:m.title||'',layout:{...m.layout},chapters:m.chapters.map(c=>({id:c.id,title:c.title||'',v:m.sharev[c.id]})),cover:COV[w.id]||'',upd:Date.now()});
+  await db.doc(root).set({title:w.title||'',mtitle:m.title||'',layout:{...m.layout},chapters:m.chapters.map(c=>({id:c.id,title:c.title||'',v:m.sharev[c.id],g:c.g||null})),groups:(m.groups||[]).map(g=>({id:g.id,title:g.title||''})),cover:COV[w.id]||'',upd:Date.now()});
   dirty.meta=true;scheduleSave();
 }
 async function stopShare(m){
@@ -1998,7 +2064,7 @@ async function startViewer(){
       const chs=Array.isArray(r.chapters)?r.chapters:[];
       await Promise.all(chs.map(async c=>{if(cache[c.id]&&cache[c.id].v===c.v)return;const s=await d.doc(root+'/ch/'+c.id).get();cache[c.id]={v:c.v,t:s.exists?String(s.data().t||''):''}}));
       const lay={...DEF,...(r.layout||{})};
-      const m={id:'pm',title:String(r.mtitle||''),layout:lay,chapters:chs.map(c=>({id:String(c.id),title:String(c.title||'')}))};
+      const m={id:'pm',title:String(r.mtitle||''),layout:lay,chapters:chs.map(c=>{const o={id:String(c.id),title:String(c.title||'')};if(c.g)o.g=String(c.g);return o})};if(Array.isArray(r.groups)){m.v2=1;m.groups=r.groups.map(g=>({id:String(g.id),title:String(g.title||'')}))}
       S={works:[{id:'pw',title:String(r.title||''),layout:lay,manus:[m]}],cur:{w:'pw',m:'pm',c:m.chapters[0]&&m.chapters[0].id},upd:0};
       B={};m.chapters.forEach(c=>{B[c.id]=(cache[c.id]||{}).t||''});
       clearTimeout(to);fixCur();crumbs();$('#sv').hidden=true;await relayout();
