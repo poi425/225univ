@@ -42,17 +42,31 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <style>
 .hrow .hedit{cursor:default}
 .hnew{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.etb .tb{width:34px;min-width:34px;padding:0!important;justify-content:center}
+.etb .tb .fx{font-size:15px;line-height:1;font-weight:700;text-decoration-thickness:1.5px}
+.etb .tb i.fx{font-weight:700}
+.etb .tsep{width:1.5px;height:20px;background:var(--line);margin:0 4px}
+.etb .fsel{max-width:170px}
+.tx.chr p{text-justify:inter-character}
+.pg .sb{font-weight:700}.pg .si{font-style:italic;font-synthesis:style}.pg .su{text-decoration:underline;text-underline-offset:.18em}.pg .ss{text-decoration:line-through}.pg .su.ss{text-decoration:underline line-through}
+#shareBtn{display:none!important}
+.top #layBtn span{display:none}.top #layBtn{width:38px;padding:0!important;justify-content:center}
+.sfoot{grid-template-columns:repeat(4,1fr)!important}
+.side .sfoot button{font-size:0!important;gap:0!important;min-height:36px;padding:0!important}.sfoot button svg{width:17px;height:17px}
+body.home .sfoot{grid-template-columns:repeat(2,1fr)!important}
 #newWork{display:none!important}
 .tree .row .fd{width:17px;height:17px;flex:none;color:var(--ink)!important;fill:transparent!important}
 .tree .grow .nm{font-weight:700!important}
 .tree .gul{position:relative;list-style:none;margin:2px 0 4px 18px;padding-left:8px}
 .tree .gul::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1.5px;background:var(--edge);opacity:.3}
 .tree .dl{list-style:none;margin:4px 0 0;padding:0}
-.adddoc{display:grid;place-items:center;width:30px;height:30px;margin:8px 0 0 10px;padding:0;border-radius:8px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);cursor:pointer}
+.adddoc{display:grid;place-items:center;width:28px;height:28px;margin:0 0 6px 12px;padding:0;border-radius:8px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);cursor:pointer}
 .adddoc svg{width:15px;height:15px}
 .adddoc:hover{background:var(--dark);color:#fff}
 .adddoc.dropin{outline:1.5px dashed var(--edge);outline-offset:3px}
 .tree .crow{padding-left:10px}
+#tree.dropin{box-shadow:inset 0 -3px 0 var(--edge)}
+.tree .fh .nm{cursor:default;user-select:none}.tree .row .nm{user-select:none}
 .tree .crow,.tree .grow{min-height:32px!important;border-radius:8px}
 .tree .crow .nm,.tree .grow .nm{padding:5px 0!important}
 .tree .crow .acts button,.tree .grow .acts button,.tree .grow .tg{width:26px;height:26px}
@@ -301,15 +315,22 @@ b.pname{display:block;font:800 17px/1.2 var(--ui);color:var(--ink);background:no
 </style>
   <section class="view" id="write">
     <div class="edc">
-      <div class="etb" role="toolbar" aria-label="쓰기 보기">
-        <button class="tgl" id="tJ" aria-pressed="true" title="양쪽 정렬"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>양쪽 정렬</button>
-        <button class="tgl" id="tI" aria-pressed="true" title="문단 첫 줄 들여쓰기"><svg class="i" viewBox="0 0 24 24"><path d="M10 6h10M4 10h16M4 14h16M4 18h16M4 4l3 2-3 2"/></svg>들여쓰기</button>
-        <select class="fsel" id="fSel" aria-label="글꼴"></select>
-        <a class="tgl nw" href="#" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>새 창</a>
-        <button class="tgl" id="tS" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="14" width="5" height="6" rx="1"/><rect x="10" y="14" width="5" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/><path d="M3 4h18v7H3z"/></svg>쪽 목록</button>
-        <button class="tgl" id="tF" title="커서 위치에 각주 넣기"><svg class="i" viewBox="0 0 24 24"><path d="M4 18h10M4 13h10M4 8h6"/><path d="M17 4h3v6M17 10h5" stroke-width="1.5"/></svg>각주</button>
-        <button class="tgl" id="tR" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h7M4 12h7M4 17h7"/><path d="M15 7l2 2 3-3M15 15l5 5M20 15l-5 5"/></svg>어미 반복<b id="tRn"></b></button>
-        <button class="tgl" id="tX" title="자동 치환 규칙"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10l-3-3M20 17H10l3 3"/></svg>자동 치환</button>
+      <div class="etb" role="toolbar" aria-label="서식">
+        <button class="tgl tb" id="fB" aria-pressed="false" title="굵게 (Ctrl+B)" aria-label="굵게"><span class="fx" style="font-weight:800">B</span></button>
+        <button class="tgl tb" id="fIt" aria-pressed="false" title="기울임 (Ctrl+I)" aria-label="기울임"><i class="fx" style="font-family:Georgia,serif">I</i></button>
+        <button class="tgl tb" id="fU" aria-pressed="false" title="밑줄 (Ctrl+U)" aria-label="밑줄"><u class="fx">U</u></button>
+        <button class="tgl tb" id="fS" aria-pressed="false" title="취소선 (Ctrl+Shift+X)" aria-label="취소선"><s class="fx">S</s></button>
+        <span class="tsep"></span>
+        <button class="tgl tb" id="tJ" aria-pressed="true" title="양쪽 정렬" aria-label="양쪽 정렬"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button>
+        <button class="tgl tb" id="tI" aria-pressed="true" title="첫 줄 들여쓰기" aria-label="첫 줄 들여쓰기"><svg class="i" viewBox="0 0 24 24"><path d="M10 6h10M4 10h16M4 14h16M4 18h16M4 4l3 2-3 2"/></svg></button>
+        <select class="fsel" id="fSel" aria-label="글꼴" title="글꼴"></select>
+        <span class="tsep"></span>
+        <button class="tgl tb" id="tF" title="각주 넣기" aria-label="각주 넣기"><svg class="i" viewBox="0 0 24 24"><path d="M4 18h10M4 13h10M4 8h6"/><path d="M17 4h3v6M17 10h5" stroke-width="1.5"/></svg></button>
+        <button class="tgl tb" id="tX" title="자동 치환 규칙" aria-label="자동 치환 규칙"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10l-3-3M20 17H10l3 3"/></svg></button>
+        <button class="tgl" id="tR" aria-pressed="false" hidden><b id="tRn"></b></button>
+        <span style="flex:1"></span>
+        <button class="tgl tb" id="tS" aria-pressed="true" title="쪽 목록" aria-label="쪽 목록"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="14" width="5" height="6" rx="1"/><rect x="10" y="14" width="5" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/><path d="M3 4h18v7H3z"/></svg></button>
+        <a class="tgl tb nw" href="#" target="_blank" rel="noopener" title="새 창에서 책 보기" aria-label="새 창에서 책 보기"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg></a>
       </div>
     <div class="edp" id="edp">
       <div class="wpage">
@@ -808,7 +829,7 @@ const MM=72/25.4, LS_KEY='wonggoham.v1';
 const SIZES={sin:['신국판',152,225],guk:['국판',148,210],s46:['사륙판',127,188],a5:['A5',148,210],b6:['B6',128,182],crown:['크라운판',176,248],a4:['A4',210,297],custom:['직접 입력',0,0]};
 const FONTS=[['KoPubWorld Batang','KoPub 월드 바탕 (Light)'],['KoPubWorld Batang Medium','KoPub 월드 바탕 (Medium)'],['KoPubWorld Dotum','KoPub 월드 돋움 (Light)'],['Noto Serif KR','본명조 (Noto Serif KR)'],['Nanum Myeongjo','나눔명조'],['Gowun Batang','고운바탕'],['Hahmlet','함렛'],['Noto Sans KR','본고딕 (Noto Sans KR)'],['Nanum Gothic','나눔고딕']];
 let MY=[];
-const DEF={size:'guk',w:148,h:210,mt:22,mb:20,mi:20,mo:17,font:'KoPubWorld Batang',fs:10.5,lh:170,ls:-3,ind:1,justify:'1',wrap:'word',drop:38,label:'num',recto:'0',head:'0',folio:'outer',titlePage:'0'};
+const DEF={size:'guk',w:148,h:210,mt:22,mb:20,mi:20,mo:17,font:'KoPubWorld Batang',fs:10.5,lh:170,ls:-3,ind:1,justify:'1',wrap:'char',drop:38,label:'num',recto:'0',head:'0',folio:'outer',titlePage:'0'};
 const lay=()=>({...DEF});
 
 function sample(){
@@ -861,6 +882,7 @@ function fixCur(){
   S.works.forEach(x=>{
     if(!x.layout){const src=(x.manus[0]&&x.manus[0].layout)||{};x.layout={...DEF,...src};if(!src.font||src.font==='Noto Serif KR')x.layout.font=DEF.font}
     else x.layout={...DEF,...x.layout};
+    if(!x.layout.wrapV){x.layout.wrap='char';x.layout.wrapV=1}
     x.layout.head='0';
     if(x.layout.font==='KoPubWorld Batang Light')x.layout.font='KoPubWorld Batang';
     x.manus.forEach(mm=>{mm.layout=x.layout;
@@ -992,7 +1014,7 @@ function breakPara(text,o){
   if(cur.length)commit(true);
   return out;
 }
-const FN_RE=/\(\(([^()\n]*?)\)\)/g,PUA=/[\uE000-\uF8FF]/;
+const FN_RE=/\(\(([^()\n]*?)\)\)/g,PUA=/[\uE000-\uE0FF]/,MKg=/[\uE100-\uE107]/g,isMK=ch=>{const c=ch.charCodeAt(0);return c>=0xE100&&c<=0xE107},stripMK=t=>String(t||'').replace(MKg,'');
 function fnSplit(p,start){
   // returns transformed text (each ((x)) -> one PUA char), raw offset map, and footnote texts
   let t='',map=[],notes=[],last=0,mm;FN_RE.lastIndex=0;
@@ -1016,8 +1038,8 @@ function paginate(w,m){
   const fs=+L.fs,lh=fs*L.lh/100,lsPt=fs*L.ls/100,tw=Math.max(40,W-mi-mo),th=Math.max(40,H-mt-mb);
   const npl=Math.max(1,Math.floor((th-fs)/lh)+1);
   const G={W,H,mt,mb,mi,mo,fs,lh,lsPt,tw,th,npl};
-  const mw0=measurer(L.font,fs,400,lsPt),mw=withFn(mw0,measurer(L.font,fs*.62,400,lsPt)),sp=mw0(' ');
-  const fsn=fs*.8,flh=fsn*1.5,fsep=fs*1.3,lsN=fsn*L.ls/100,mwN=measurer(L.font,fsn,400,lsN);
+  const mw00=measurer(L.font,fs,400,lsPt),mw0=x=>mw00(x.replace(MKg,'')),mw=withFn(mw0,measurer(L.font,fs*.62,400,lsPt)),sp=mw0(' ');
+  const fsn=fs*.8,flh=fsn*1.5,fsep=fs*1.3,lsN=fsn*L.ls/100,mwN0=measurer(L.font,fsn,400,lsN),mwN=x=>mwN0(x.replace(MKg,''));
   const pages=[];let pg=null,row=0;
   const np=ch=>{pg={it:[],ch:ch||null,fnl:[]};pages.push(pg);row=0;return pg};
   const fnH=list=>list.length?fsep+list.length*flh:0;
@@ -1050,7 +1072,8 @@ function paginate(w,m){
           breakPara(`${n}) ${notes[k]||''}`,{tw,ind:0,mw:mwN,sp:mwN(' '),wrap:'word',justify:L.justify==='1'}).forEach(x=>add.push(x))}
         const fits=()=>row<npl&&row*lh+fs<=th-fnH(pg.fnl.concat(add));
         if(!fits()){const was=pg;np(c);if(!fits()&&was!==pg){/* oversized note: place anyway */}}
-        pg.it.push({k:'l',y:row*lh,...ln,off:(F.map[ln.off]??ln.off)+lead,ci:c.id,pi});row++;
+        let st=0;for(const ch of F.t.slice(0,ln.off))if(isMK(ch)){const v=ch.charCodeAt(0)-0xE100,b=1<<(v>>1);st=v&1?st&~b:st|b}
+        const raw=(F.map[ln.off]??ln.off)+lead;pg.it.push({k:'l',y:row*lh,...ln,st,off:raw-(p.slice(0,raw).match(MKg)||[]).length,ci:c.id,pi});row++;
         if(add.length)pg.fnl.push(...add);
       }
     });
@@ -1062,7 +1085,9 @@ function paginate(w,m){
 
 /* ---------- page rendering ---------- */
 let guides=false;
-const fnHTML=s=>esc(s).replace(/[\uE000-\uF8FF]/g,ch=>`<span class="fn">${fnNum(ch)}</span>`);
+function styHTML(s,st=0){let o='',buf='',cur=st;const fl=()=>{if(!buf)return;const cl=['sb','si','su','ss'].filter((c,i)=>cur&(1<<i)).join(' ');o+=cl?`<span class="${cl}">${fnHTML(buf)}</span>`:fnHTML(buf);buf=''};
+  for(const ch of s){if(isMK(ch)){fl();const v=ch.charCodeAt(0)-0xE100,b=1<<(v>>1);cur=v&1?cur&~b:cur|b;continue}buf+=ch}fl();return o}
+const fnHTML=s=>esc(s).replace(/[\uE000-\uE0FF]/g,ch=>`<span class="fn">${fnNum(ch)}</span>`);
 function pageHTML(R,i,z,hl,noText){
   const {pages,G,L}=R,p=pages[i],st=`width:${G.W*z}px;height:${G.H*z}px`;
   if(!p)return `<div class="pg" style="${st}"></div>`;
@@ -1071,8 +1096,8 @@ function pageHTML(R,i,z,hl,noText){
   if(guides)h+=`<div class="gd" style="left:${x0*z}px;top:${G.mt*z}px;width:${G.tw*z}px;height:${G.th*z}px"></div>`;
   if(!p.blank){
     p.it.forEach((it,j)=>{
-      if(it.k==='l')h+=`<div class="ln${hl===j?' hl':''}" style="left:${(x0+it.ind)*z}px;top:${(G.mt+it.y)*z}px;font-size:${G.fs*z}px;line-height:${G.fs*z}px;letter-spacing:${(G.lsPt+(it.m==='c'?it.ex:0))*z}px;word-spacing:${(it.m==='w'?it.ex:0)*z}px">${fnHTML(it.s)}</div>`;
-      else if(it.k==='fn')h+=`<div class="ln fnl" style="left:${x0*z}px;top:${(G.mt+it.y)*z}px;font-size:${it.size*z}px;line-height:${it.size*z}px;letter-spacing:${(it.ls+(it.m==='c'?it.ex:0))*z}px;word-spacing:${(it.m==='w'?it.ex:0)*z}px">${esc(it.s)}</div>`;
+      if(it.k==='l')h+=`<div class="ln${hl===j?' hl':''}" style="left:${(x0+it.ind)*z}px;top:${(G.mt+it.y)*z}px;font-size:${G.fs*z}px;line-height:${G.fs*z}px;letter-spacing:${(G.lsPt+(it.m==='c'?it.ex:0))*z}px;word-spacing:${(it.m==='w'?it.ex:0)*z}px">${styHTML(it.s,it.st||0)}</div>`;
+      else if(it.k==='fn')h+=`<div class="ln fnl" style="left:${x0*z}px;top:${(G.mt+it.y)*z}px;font-size:${it.size*z}px;line-height:${it.size*z}px;letter-spacing:${(it.ls+(it.m==='c'?it.ex:0))*z}px;word-spacing:${(it.m==='w'?it.ex:0)*z}px">${styHTML(it.s,0)}</div>`;
       else if(it.k==='vline')h+=`<div class="vl" style="left:${(x0+it.x)*z}px;top:${(G.mt+it.y)*z}px;height:${it.h*z}px"></div>`;
       else if(noText&&(it.ttl||it.epi))return;
       else if(it.k==='rule')h+=`<div class="fnr" style="left:${x0*z}px;top:${(G.mt+it.y)*z}px;width:${G.tw*.3*z}px"></div>`;
@@ -1090,18 +1115,23 @@ function drawPage(ctx,R,i,k){
   if(!p||p.blank)return;
   try{ctx.fontKerning='none'}catch(e){}
   const right=(i+1)%2===1,x0=right?G.mi:G.mo;
-  const run=(s,x,top,size,wt,ls,ex,ws,col,FF)=>{
+  const run=(s,x,top,size,wt,ls,ex,ws,col,FF,st0)=>{
     const F=FF||L.font,me=metrics(F,wt),base=top+(size-(me.a+me.d)*size)/2+me.a*size,mw=measurer(F,size,wt,ls);
-    ctx.setTransform(k/10,0,0,k/10,x*k,base*k);ctx.font=`${wt} ${size*10}px "${F}"`;ctx.fillStyle=col;
+    let st=st0||0;const setF=()=>{ctx.font=`${st&2?'italic ':''}${st&1?700:wt} ${size*10}px "${F}"`};
+    ctx.setTransform(k/10,0,0,k/10,x*k,base*k);setF();ctx.fillStyle=col;
     let xx=0;
     for(const ch of s){
+      if(isMK(ch)){const v=ch.charCodeAt(0)-0xE100,b=1<<(v>>1);st=v&1?st&~b:st|b;setF();continue}
       if(PUA.test(ch)){const n=fnNum(ch),ms=measurer(L.font,size*.62,wt,ls);ctx.font=`${wt} ${size*6.2}px "${L.font}"`;
-        for(const d of n){ctx.fillText(d,xx,-size*2.6);xx+=(ms(d)+ex)*10}ctx.font=`${wt} ${size*10}px "${L.font}"`;continue}
-      ctx.fillText(ch,xx,0);xx+=(mw(ch)+ex+(ch===' '?ws:0))*10}
+        for(const d of n){ctx.fillText(d,xx,-size*2.6);xx+=(ms(d)+ex)*10}setF();continue}
+      ctx.fillText(ch,xx,0);const adv=(mw(ch)+ex+(ch===' '?ws:0))*10;
+      if(st&4)ctx.fillRect(xx,size*1.3,adv,Math.max(.6,size*.55));
+      if(st&8)ctx.fillRect(xx,-size*3.2,adv,Math.max(.6,size*.55));
+      xx+=adv}
   };
   const wOf=(s,size)=>{const f=measurer(L.font,size,400,0);return f(s)};
   for(const it of p.it){
-    if(it.k==='l')run(it.s,x0+it.ind,G.mt+it.y,G.fs,400,G.lsPt,it.m==='c'?it.ex:0,it.m==='w'?it.ex:0,'#161616');
+    if(it.k==='l')run(it.s,x0+it.ind,G.mt+it.y,G.fs,400,G.lsPt,it.m==='c'?it.ex:0,it.m==='w'?it.ex:0,'#161616',null,it.st||0);
     else if(it.k==='fn')run(it.s,x0,G.mt+it.y,it.size,400,it.ls,it.m==='c'?it.ex:0,it.m==='w'?it.ex:0,'#3a3a3a');
     else if(it.k==='rule'){ctx.setTransform(k,0,0,k,0,0);ctx.fillStyle='#9a9a9a';ctx.fillRect(x0,G.mt+it.y,G.tw*.3,.4)}
     else if(it.k==='vline'){ctx.setTransform(k,0,0,k,0,0);ctx.fillStyle='#777';ctx.fillRect(x0+it.x,G.mt+it.y,.6,it.h)}
@@ -1284,8 +1314,8 @@ function renderTree(){
   }else{
     const w=findW(snav.w);
     if(isDocW(w)){$('#tree').innerHTML=`<button class="back" data-a="back">${ic('cl')}<span>모든 작품</span></button><div class="row fh" data-k="w" data-id="${w.id}">${DOCI}<b class="nm">${esc(w.title||'제목 없는 문서')}</b>${acts('문서')}</div>`;return}
-    h=`<button class="back" data-a="back">${ic('cl')}<span>모든 작품</span></button><div class="row fh" data-k="w" data-id="${w.id}">${FOLD}<b class="nm">${esc(w.title||'제목 없는 작품')}</b><span class="acts"><button data-a="ren" title="이름 바꾸기" aria-label="이름 바꾸기">${ic('pen')}</button></span></div>`;
-    const PEN=`<button data-a="ren" title="이름 바꾸기" aria-label="이름 바꾸기">${ic('pen')}</button>`;
+    h=`<button class="back" data-a="back">${ic('cl')}<span>모든 작품</span></button><div class="row fh" data-k="w" data-id="${w.id}">${FOLD}<b class="nm" title="더블클릭해서 이름 바꾸기">${esc(w.title||'제목 없는 작품')}</b></div><button class="adddoc" data-a="adddoc" data-w="${w.id}" title="새 문서" aria-label="새 문서">${ic('plus')}</button>`;
+    const PEN='';
     const docRow=(m,c,inG)=>`<li><div draggable="true" class="row crow${inG?' ing':''}${c.id===S.cur.c?' on':''}" data-k="c" data-id="${c.id}" data-m="${m.id}" data-w="${w.id}">${DOCI}<span class="nm" data-a="openc" tabindex="0">${esc(c.title||'제목 없음')}</span><span class="acts">${PEN}<button data-a="del" title="문서 삭제" aria-label="문서 삭제">${ic('trash')}</button></span></div></li>`;
     const list=m=>{let o='',i=0;const ch=m.chapters;
       while(i<ch.length){const c=ch[i],G=grpOf(m,c);
@@ -1295,7 +1325,6 @@ function renderTree(){
       return `<ul class="dl">${o}</ul>`};
     if(w.manus.length>1)h+=`<ul>${w.manus.map(m=>{const open=m.open!=null?m.open:m.id===S.cur.m;return `<li><div draggable="true" class="row mrow${m.id===S.cur.m?' on':''}" data-k="m" data-id="${m.id}" data-w="${w.id}"><button class="tg" data-a="toggle" aria-label="${open?'접기':'펼치기'}">${ic(open?'down':'cr')}</button><span class="nm" data-a="openm" tabindex="0">${esc(m.title||'제목 없는 원고')}</span>${acts('원고')}</div>${open?list(m):''}</li>`}).join('')}</ul>`;
     else if(w.manus[0])h+=list(w.manus[0]);
-    h+=`<button class="adddoc" data-a="adddoc" data-w="${w.id}" title="새 문서" aria-label="새 문서">${ic('plus')}</button>`;
   }
   $('#tree').innerHTML=h;
 }
@@ -1327,6 +1356,8 @@ function rename(row,obj,after){
   inp.onkeydown=e=>{if(e.key==='Enter')fin(true);if(e.key==='Escape')fin(false)};inp.onblur=()=>fin(true);
 }
 $('#tree').addEventListener('click',async e=>{
+  {const nmEl=e.target.closest('.nm'),r0=nmEl&&nmEl.closest('.row');if(r0&&!e.target.closest('input')){const key=r0.dataset.k+':'+r0.dataset.id,now=Date.now();
+    if(lastNm.key===key&&now-lastNm.t<450){lastNm={};treeRename(r0.dataset.k,r0.dataset.id);return}lastNm={key,t:now}}}
   const t=e.target.closest('[data-a]');if(!t)return;
   const a=t.dataset.a,row=t.closest('.row');
   if(a==='back'){snav={lvl:'works'};renderTree();setMode('home');return}
@@ -1382,16 +1413,31 @@ $('#tree').addEventListener('click',async e=>{
       m.chapters.splice(i,1);dirty.del.add(c.id);delete B[c.id];cleanGroups(m);if(!m.chapters.length){const n={id:uid(),title:'새 문서'};m.chapters.push(n);B[n.id]='';dirty.ch.add(n.id)}touchMeta();openCur();return}
   }
 });
+$('#tree').addEventListener('dblclick',e=>{
+  const r0=e.target.closest('.row');if(!r0||e.target.closest('.acts,.tg,input'))return;e.preventDefault();treeRename(r0.dataset.k,r0.dataset.id)});
+function treeRename(k,id){
+  const row=document.querySelector(`#tree .row[data-k="${k}"][data-id="${id}"]`);if(!row||row.querySelector('input.ren'))return;
+  const w=findW(row.dataset.w||id);if(!w)return;
+  if(k==='w')return rename(row,w);
+  const m=findM(w,k==='m'?id:row.dataset.m);if(!m)return;
+  if(k==='m')return rename(row,m);
+  if(k==='c'){const c=m.chapters.find(x=>x.id===id);if(c)rename(row,c);return}
+  if(k==='g'){const G=(m.groups||[]).find(g=>g.id===id);if(G)rename(row,G,()=>{const c=C_();if(c&&c.g===G.id)ct.value=G.title||''})}
+}
+let lastNm={};
 /* ---------- drag to reorder / group ---------- */
 let dragI=null;
-const dropClear=()=>document.querySelectorAll('.tree .dropb,.tree .dropa,.tree .dropin').forEach(x=>x.classList.remove('dropb','dropa','dropin'));
+const dropClear=()=>document.querySelectorAll('.tree .dropb,.tree .dropa,.tree .dropin,#tree.dropin').forEach(x=>x.classList.remove('dropb','dropa','dropin'));
 $('#tree').addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.row[draggable=true]');if(!r)return;
   dragI={k:r.dataset.k,id:r.dataset.id,m:r.dataset.m,w:r.dataset.w};r.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',r.dataset.id)}catch(_){}});
 $('#tree').addEventListener('dragend',()=>{dragI=null;dropClear();document.querySelectorAll('.tree .dragging').forEach(x=>x.classList.remove('dragging'))});
 function dropTarget(e){
   if(!dragI)return null;
-  const ad=e.target.closest('.adddoc');if(ad&&(dragI.k==='c'||dragI.k==='g'))return {r:ad,mode:'end'};
-  const r=e.target.closest('.row');if(!r||r.dataset.id===dragI.id)return null;const k=r.dataset.k;
+  const ad=e.target.closest('.adddoc');if(ad)return (dragI.k==='c'||dragI.k==='g')?{r:ad,mode:'top'}:null;
+  const r=e.target.closest('.row');
+  if(!r){if((dragI.k==='c'||dragI.k==='g')&&!e.target.closest('.back')){const tr=$('#tree');return {r:tr,mode:'end'}}return null}
+  if(r.dataset.id===dragI.id)return null;const k=r.dataset.k;
+  if(k==='w')return (dragI.k==='c'||dragI.k==='g')?{r,mode:'top'}:null;
   const rc=r.getBoundingClientRect(),y=(e.clientY-rc.top)/rc.height;
   if(dragI.k==='m')return k==='m'?{r,mode:y>.5?'a':'b'}:null;
   if(k!=='c'&&k!=='g')return null;
@@ -1399,7 +1445,7 @@ function dropTarget(e){
   if(k==='g')return {r,mode:y<.3?'b':'in'};
   return {r,mode:y<.28?'b':y>.72?'a':'in'};
 }
-$('#tree').addEventListener('dragover',e=>{const t=dropTarget(e);dropClear();if(!t)return;e.preventDefault();e.dataTransfer.dropEffect='move';t.r.classList.add(t.mode==='in'||t.mode==='end'?'dropin':t.mode==='a'?'dropa':'dropb')});
+$('#tree').addEventListener('dragover',e=>{const t=dropTarget(e);dropClear();if(!t)return;e.preventDefault();e.dataTransfer.dropEffect='move';t.r.classList.add(t.mode==='in'||t.mode==='end'||t.mode==='top'?'dropin':t.mode==='a'?'dropa':'dropb')});
 $('#tree').addEventListener('dragleave',e=>{if(!$('#tree').contains(e.relatedTarget))dropClear()});
 $('#tree').addEventListener('drop',e=>{const t=dropTarget(e);dropClear();if(!t)return;e.preventDefault();
   const w=findW(dragI.w);if(!w)return;const endM=()=>(S.cur.w===w.id&&M_())||w.manus[0];
@@ -1409,6 +1455,7 @@ $('#tree').addEventListener('drop',e=>{const t=dropTarget(e);dropClear();if(!t)r
     const src=findM(w,dragI.m);if(!src)return;const i=src.chapters.findIndex(x=>x.id===dragI.id);if(i<0)return;const c=src.chapters.splice(i,1)[0];let dst;
     const undo=()=>{src.chapters.splice(i,0,c)};
     if(t.mode==='end'){dst=endM();delete c.g;dst.chapters.push(c)}
+    else if(t.mode==='top'){dst=endM();delete c.g;dst.chapters.unshift(c)}
     else if(t.r.dataset.k==='c'){dst=findM(w,t.r.dataset.m);const ref=dst&&dst.chapters.find(x=>x.id===t.r.dataset.id);if(!ref)return undo();const j=dst.chapters.indexOf(ref);
       if(t.mode==='in'){if(!ref.g){const g={id:uid(),title:nextGrpName(dst)};(dst.groups=dst.groups||[]).push(g);ref.g=g.id}c.g=ref.g;dst.chapters.splice(j+1,0,c)}
       else{if(ref.g)c.g=ref.g;else delete c.g;dst.chapters.splice(t.mode==='a'?j+1:j,0,c)}}
@@ -1420,10 +1467,10 @@ $('#tree').addEventListener('drop',e=>{const t=dropTarget(e);dropClear();if(!t)r
   if(dragI.k==='g'){
     const src=findM(w,dragI.m);if(!src)return;const G=(src.groups||[]).find(g=>g.id===dragI.id);if(!G)return;
     const block=src.chapters.filter(x=>x.g===G.id),rest=src.chapters.filter(x=>x.g!==G.id);let dst,pos;
-    if(t.mode==='end'){dst=endM();pos=null}
+    if(t.mode==='end'||t.mode==='top'){dst=endM();pos=t.mode==='top'?0:null}
     else{dst=findM(w,t.r.dataset.m);if(!dst)return}
     const arr=dst===src?rest:dst.chapters;
-    if(pos!==null){const ref=t.r.dataset.k==='c'?arr.find(x=>x.id===t.r.dataset.id):arr.find(x=>x.g===t.r.dataset.id);if(!ref)return;
+    if(t.mode==='top'){}else if(pos!==null){const ref=t.r.dataset.k==='c'?arr.find(x=>x.id===t.r.dataset.id):arr.find(x=>x.g===t.r.dataset.id);if(!ref)return;
       const tmp={chapters:arr};const [a,b]=blockOf(tmp,ref);pos=t.mode==='a'?b:a}else pos=arr.length;
     arr.splice(pos,0,...block);
     if(dst===src)src.chapters=arr;else{src.chapters=rest;dst.chapters=arr;src.groups=src.groups.filter(g=>g!==G);(dst.groups=dst.groups||[]).push(G);refill(src)}
@@ -1441,9 +1488,17 @@ let lastCaret={pi:0,off:0},edView='sheet',pvOn=true,pvOne=false;
 try{const u=JSON.parse(localStorage.getItem('wonggoham.ui')||'{}');edView=u.v==='page'?'page':'sheet';pvOn=u.p!==false;pvOne=!!u.o}catch(e){}
 const saveUi=()=>{try{localStorage.setItem('wonggoham.ui',JSON.stringify({v:edView,p:pvOn,o:pvOne}))}catch(e){}};
 const blocks=()=>[...ta.childNodes].filter(n=>n.nodeType===1||(n.nodeType===3&&n.textContent));
-const getText=()=>blocks().map(n=>n.textContent.replace(/\n/g,'')).join('\n');
+const MKS={b:'\uE100\uE101',i:'\uE102\uE103',u:'\uE104\uE105',s:'\uE106\uE107'};
+function tagKs(n){const t=n.nodeName,o=[];if(t==='B'||t==='STRONG')o.push('b');if(t==='I'||t==='EM')o.push('i');if(t==='U'||t==='INS')o.push('u');if(t==='S'||t==='STRIKE'||t==='DEL')o.push('s');
+  const st=n.style;if(st){if(st.fontWeight==='bold'||+st.fontWeight>=600)o.push('b');if(st.fontStyle==='italic')o.push('i');const d=(st.textDecoration||'')+' '+(st.textDecorationLine||'');if(/underline/.test(d))o.push('u');if(/line-through/.test(d))o.push('s')}return o}
+function ser(n,act){if(n.nodeType===3)return n.data.replace(MKg,'');if(n.nodeType!==1||n.nodeName==='BR')return '';
+  const ks=tagKs(n).filter(k=>!act[k]);const a2={...act};ks.forEach(k=>a2[k]=1);let s='';for(const c of n.childNodes)s+=ser(c,a2);
+  if(ks.length&&s.replace(MKg,''))for(const k of ks)s=MKS[k][0]+s+MKS[k][1];return s}
+const getText=()=>blocks().map(n=>ser(n,{}).replace(/\n/g,'')).join('\n');
+function parHTML(p){let o='',buf='',cur=0;const fl=()=>{if(!buf)return;let t=esc(buf);[['s','s'],['u','u'],['i','i'],['b','b']].forEach(([k,tag],idx)=>{if(cur&(1<<(3-idx)))t=`<${tag}>${t}</${tag}>`});o+=t;buf=''};
+  for(const ch of p){if(isMK(ch)){fl();const v=ch.charCodeAt(0)-0xE100,b=1<<(v>>1);cur=v&1?cur&~b:cur|b;continue}buf+=ch}fl();return o}
 const phChk=()=>ta.classList.toggle('ph',!ta.textContent);
-function setText(t){ta.innerHTML=t.split('\n').map(p=>`<p>${p?esc(p):'<br>'}</p>`).join('');phChk()}
+function setText(t){ta.innerHTML=t.split('\n').map(p=>{const h=p?parHTML(p):'';return `<p>${h||'<br>'}</p>`}).join('');phChk()}
 function caretPos(){
   const s=getSelection();if(!s.rangeCount||!ta.contains(s.anchorNode))return null;
   let n=s.anchorNode;if(n===ta)n=ta.childNodes[s.anchorOffset]||ta.lastChild;else while(n&&n.parentNode!==ta)n=n.parentNode;
@@ -1507,6 +1562,7 @@ function updWNav(){
   if(stripOn)buildStrip($('#wstrip'),1,wpg);
 }
 function caretToCol(){
+  {const ae=document.activeElement;if(ae&&ae!==ta&&ae.matches('input.ren,input.hren,#ct'))return}
   const p=R&&R.pages[wpg],ln=p&&p.ch===C_()?p.it.find(x=>x.k==='l'):null;
   let pos=ln?domPos(ln.pi,ln.off):null;
   if(!pos){const b=blocks()[0];if(b)pos=[b.nodeType===3?b:(b.firstChild||b),0]}
@@ -1613,7 +1669,12 @@ $('#tX').onclick=replDlg;
 ta.addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData.getData('text/plain')||'').replace(/\r/g,'');
   t.split('\n').forEach((l,i)=>{if(i)document.execCommand('insertParagraph');if(l)document.execCommand('insertText',false,l)})});
 ta.addEventListener('drop',e=>e.preventDefault());
-ta.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&'biu'.includes(e.key.toLowerCase()))e.preventDefault()});
+try{document.execCommand('styleWithCSS',false,false)}catch(e){}
+const FMT=[['fB','bold'],['fIt','italic'],['fU','underline'],['fS','strikeThrough']];
+function updFmt(){FMT.forEach(([id,cmd])=>{let on=false;try{on=document.activeElement===ta&&document.queryCommandState(cmd)}catch(e){}$('#'+id).setAttribute('aria-pressed',on)})}
+FMT.forEach(([id,cmd])=>{const b=$('#'+id);b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>{if(!$('#spage').hidden||!C_())return;if(document.activeElement!==ta)ta.focus();document.execCommand(cmd);updFmt()}});
+document.addEventListener('selectionchange',()=>{if(mode==='write')updFmt()});
+ta.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='x'){e.preventDefault();document.execCommand('strikeThrough')}});
 ta.addEventListener('focus',()=>{if(!ta.firstChild){ta.innerHTML='<p><br></p>';const r=document.createRange();r.setStart(ta.firstChild,0);getSelection().removeAllRanges();getSelection().addRange(r)}});
 ct.addEventListener('input',()=>{const c=C_();if(!c)return;const G=grpOf(M_(),c);
   if(G){G.title=ct.value;const r=$(`.grow[data-id="${G.id}"] .nm`);if(r)r.textContent=G.title||'제목 없음'}
@@ -1625,7 +1686,7 @@ document.addEventListener('selectionchange',()=>{if(mode==='write'&&$('#spage').
 
 /* ---------- counts ---------- */
 function cnt(t){
-  t=t.replace(/\r/g,'');const one=t.replace(/\n/g,'');let lines=0;
+  t=stripMK(t).replace(/\r/g,'');const one=t.replace(/\n/g,'');let lines=0;
   for(const p of t.split('\n'))lines+=p.trim()?Math.ceil(([...p.trim()].length+1)/20):1;
   return {a:[...one].length,b:[...one.replace(/\s/g,'')].length,s:t.trim()?lines/10:0};
 }
@@ -1723,6 +1784,7 @@ let covFor=null;
 $('#hgrid').addEventListener('change',e=>{const el=e.target.closest('[data-a="due"]');if(!el)return;const w=findW(el.closest('.hrow').dataset.w);if(!w)return;w.due=el.value||'';touchMeta();renderHome();renderTree()});
 $('#goHome').onclick=()=>{snav={lvl:'works'};renderTree();setMode('home');$('#side').classList.remove('open')};
 $('#goHome').addEventListener('dragstart',e=>e.preventDefault());
+document.querySelectorAll('.sfoot button,#layBtn').forEach(b=>{const t=b.textContent.trim();if(t){b.title=t;b.setAttribute('aria-label',t)}});
 $('#hgrid').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,row=b.closest('.hrow'),id=row&&row.dataset.w;
   if(a==='new')return $('#newWork').click();
@@ -1874,7 +1936,7 @@ function domPos(pi,off){
   return [n,n.childNodes.length?n.childNodes.length:0];
 }
 function mkRange(s,e){
-  const paras=getText().split('\n');let pi=0,base=0;
+  const paras=stripMK(getText()).split('\n');let pi=0,base=0;
   const at=x=>{while(pi<paras.length-1&&x>base+paras[pi].length){base+=paras[pi].length+1;pi++}return domPos(pi,x-base)};
   const a=at(s),b=at(e);if(!a||!b)return null;
   try{const r=document.createRange();r.setStart(a[0],a[1]);r.setEnd(b[0],b[1]);return r}catch(_){return null}
@@ -1919,7 +1981,7 @@ $('#layBtn').addEventListener('click',()=>{if(repOpen)setRep(false)});
 /* ---------- footnotes in editor ---------- */
 let fnT;function fnSoon(d=300){clearTimeout(fnT);fnT=setTimeout(fnHL,d)}
 function fnHL(){
-  if(!HL)return;const t=getText(),rs=[];FN_RE.lastIndex=0;let mm;
+  if(!HL)return;const t=stripMK(getText()),rs=[];FN_RE.lastIndex=0;let mm;
   while((mm=FN_RE.exec(t))){const r=mkRange(mm.index,mm.index+mm[0].length);if(r)rs.push(r)}
   if(rs.length)CSS.highlights.set('fnh',new Highlight(...rs));else CSS.highlights.delete('fnh');
 }
@@ -1954,7 +2016,7 @@ $('#bkFile').onchange=async e=>{
   }catch(err){toast('univ225 백업 파일이 아니에요')}
 };
 $('#txtOut').onclick=()=>{const w=W_(),m=M_();if(!m)return;
-  const t=`${w.title}\n${m.title}\n\n`+m.chapters.map((c,i)=>`${i+1}. ${c.title}\n\n${B[c.id]||''}`).join('\n\n\n');
+  const t=`${w.title}\n${m.title}\n\n`+m.chapters.map((c,i)=>`${i+1}. ${c.title}\n\n${stripMK(B[c.id])}`).join('\n\n\n');
   dl(`${safe(w.title)} - ${safe(m.title)}.txt`,t)};
 
 /* ---------- PDF ---------- */
