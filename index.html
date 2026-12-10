@@ -47,6 +47,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .etb .tb i.fx{font-weight:700}
 .etb .tsep{width:1.5px;height:20px;background:var(--line);margin:0 4px}
 .etb .fsel{max-width:170px}
+.etb .lhsel{display:none!important}
 .tx.chr p{text-justify:inter-character}
 .pg .sb{font-weight:700}.pg .si{font-style:italic;font-synthesis:style}.pg .su{text-decoration:underline;text-underline-offset:.18em}.pg .ss{text-decoration:line-through}.pg .su.ss{text-decoration:underline line-through}
 #shareBtn{display:none!important}
@@ -60,8 +61,9 @@ body.home .sfoot{grid-template-columns:repeat(2,1fr)!important}
 .tree .gul{position:relative;list-style:none;margin:2px 0 4px 18px;padding-left:8px}
 .tree .gul::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1.5px;background:var(--edge);opacity:.3}
 .tree .dl{list-style:none;margin:4px 0 0;padding:0}
-.adddoc{display:grid;place-items:center;width:28px;height:28px;margin:0 0 6px 12px;padding:0;border-radius:8px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);cursor:pointer}
-.adddoc svg{width:15px;height:15px}
+.tree .dhead{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 4px 12px;padding:0 0 4px;border-bottom:1.5px solid rgba(41,51,60,.18);font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--bmute)}
+.adddoc{display:grid;place-items:center;width:20px;height:20px;margin:0;border-radius:6px!important;border-width:1.2px!important;padding:0;border-radius:8px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);cursor:pointer}
+.adddoc svg{width:12px;height:12px}
 .adddoc:hover{background:var(--dark);color:#fff}
 .adddoc.dropin{outline:1.5px dashed var(--edge);outline-offset:3px}
 .tree .crow{padding-left:10px}
@@ -280,7 +282,7 @@ b.pname{display:block;font:800 17px/1.2 var(--ui);color:var(--ink);background:no
 .tgl svg{width:16px;height:16px}
 .tgl[aria-pressed=true]{color:var(--night);border-color:var(--night);background:color-mix(in srgb,var(--night) 7%,var(--sheet));box-shadow:inset 0 0 0 1px var(--night)}
 .tx{position:relative;outline:none;min-height:55vh;caret-color:var(--acc);font-size:17.5px;line-height:1.95;word-break:keep-all;overflow-wrap:anywhere;font-kerning:none;white-space:pre-wrap}
-.tx p{margin:0;text-indent:var(--ind,0);text-align:var(--al,left);text-align-last:left}
+.tx p{margin:0 0 var(--ps,0);text-indent:var(--ind,0);text-align:var(--al,left);text-align-last:left}
 .tx.chr{word-break:break-all}
 .tx.ph::before{content:attr(data-ph);position:absolute;left:0;top:0;color:var(--mute);opacity:.6;pointer-events:none}
 .edp.pmode{background:var(--stage)}
@@ -324,6 +326,8 @@ b.pname{display:block;font:800 17px/1.2 var(--ui);color:var(--ink);background:no
         <button class="tgl tb" id="tJ" aria-pressed="true" title="양쪽 정렬" aria-label="양쪽 정렬"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button>
         <button class="tgl tb" id="tI" aria-pressed="true" title="첫 줄 들여쓰기" aria-label="첫 줄 들여쓰기"><svg class="i" viewBox="0 0 24 24"><path d="M10 6h10M4 10h16M4 14h16M4 18h16M4 4l3 2-3 2"/></svg></button>
         <select class="fsel" id="fSel" aria-label="글꼴" title="글꼴"></select>
+        <select class="fsel lhsel" id="lhSel" aria-label="행간" title="행간"></select>
+        <select class="fsel lhsel" id="psSel" aria-label="문단 간격" title="문단 간격"></select>
         <span class="tsep"></span>
         <button class="tgl tb" id="tF" title="각주 넣기" aria-label="각주 넣기"><svg class="i" viewBox="0 0 24 24"><path d="M4 18h10M4 13h10M4 8h6"/><path d="M17 4h3v6M17 10h5" stroke-width="1.5"/></svg></button>
         <button class="tgl tb" id="tX" title="자동 치환 규칙" aria-label="자동 치환 규칙"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10l-3-3M20 17H10l3 3"/></svg></button>
@@ -829,7 +833,7 @@ const MM=72/25.4, LS_KEY='wonggoham.v1';
 const SIZES={sin:['신국판',152,225],guk:['국판',148,210],s46:['사륙판',127,188],a5:['A5',148,210],b6:['B6',128,182],crown:['크라운판',176,248],a4:['A4',210,297],custom:['직접 입력',0,0]};
 const FONTS=[['KoPubWorld Batang','KoPub 월드 바탕 (Light)'],['KoPubWorld Batang Medium','KoPub 월드 바탕 (Medium)'],['KoPubWorld Dotum','KoPub 월드 돋움 (Light)'],['Noto Serif KR','본명조 (Noto Serif KR)'],['Nanum Myeongjo','나눔명조'],['Gowun Batang','고운바탕'],['Hahmlet','함렛'],['Noto Sans KR','본고딕 (Noto Sans KR)'],['Nanum Gothic','나눔고딕']];
 let MY=[];
-const DEF={size:'guk',w:148,h:210,mt:22,mb:20,mi:20,mo:17,font:'KoPubWorld Batang',fs:10.5,lh:170,ls:-3,ind:1,justify:'1',wrap:'char',drop:38,label:'num',recto:'0',head:'0',folio:'outer',titlePage:'0'};
+const DEF={size:'guk',w:148,h:210,mt:22,mb:20,mi:20,mo:17,font:'KoPubWorld Batang',fs:10.5,lh:170,ls:-3,ind:1,justify:'1',wrap:'char',ps:0,drop:38,label:'num',recto:'0',head:'0',folio:'outer',titlePage:'0'};
 const lay=()=>({...DEF});
 
 function sample(){
@@ -1065,17 +1069,19 @@ function paginate(w,m){
     np(c);row=bodyRow(th,lh);if(row>=npl)row=0;}
     let fnc=0;
     (B[c.id]||'').replace(/\r/g,'').split('\n').forEach((p,pi)=>{
-      if(!p.trim()){if(row>0)row++;return}
+      const PS=Math.max(0,+L.ps||0);
+      if(!p.trim()){if(row>0)row+=1+PS;return}
       const lead=p.length-p.trimStart().length,F=fnSplit(p.trim(),fnc),notes=F.notes;fnc+=notes.length;
       for(const ln of breakPara(F.t,{tw,ind:fs*L.ind,mw,sp,wrap:L.wrap,justify:L.justify==='1'})){
         const add=[];for(const ch of ln.s)if(PUA.test(ch)){const k=ch.charCodeAt(0)-0xE000-(fnc-notes.length);const n=fnNum(ch);
           breakPara(`${n}) ${notes[k]||''}`,{tw,ind:0,mw:mwN,sp:mwN(' '),wrap:'word',justify:L.justify==='1'}).forEach(x=>add.push(x))}
-        const fits=()=>row<npl&&row*lh+fs<=th-fnH(pg.fnl.concat(add));
+        const fits=()=>row+1<=npl+.001&&row*lh+fs<=th-fnH(pg.fnl.concat(add));
         if(!fits()){const was=pg;np(c);if(!fits()&&was!==pg){/* oversized note: place anyway */}}
         let st=0;for(const ch of F.t.slice(0,ln.off))if(isMK(ch)){const v=ch.charCodeAt(0)-0xE100,b=1<<(v>>1);st=v&1?st&~b:st|b}
         const raw=(F.map[ln.off]??ln.off)+lead;pg.it.push({k:'l',y:row*lh,...ln,st,off:raw-(p.slice(0,raw).match(MKg)||[]).length,ci:c.id,pi});row++;
         if(add.length)pg.fnl.push(...add);
       }
+      if(PS&&row>0)row+=PS;
     });
   });
   if(!pages.length)np(null);
@@ -1314,7 +1320,7 @@ function renderTree(){
   }else{
     const w=findW(snav.w);
     if(isDocW(w)){$('#tree').innerHTML=`<button class="back" data-a="back">${ic('cl')}<span>모든 작품</span></button><div class="row fh" data-k="w" data-id="${w.id}">${DOCI}<b class="nm">${esc(w.title||'제목 없는 문서')}</b>${acts('문서')}</div>`;return}
-    h=`<button class="back" data-a="back">${ic('cl')}<span>모든 작품</span></button><div class="row fh" data-k="w" data-id="${w.id}">${FOLD}<b class="nm" title="더블클릭해서 이름 바꾸기">${esc(w.title||'제목 없는 작품')}</b></div><button class="adddoc" data-a="adddoc" data-w="${w.id}" title="새 문서" aria-label="새 문서">${ic('plus')}</button>`;
+    h=`<button class="back" data-a="back">${ic('cl')}<span>모든 작품</span></button><div class="row fh" data-k="w" data-id="${w.id}">${FOLD}<b class="nm" title="더블클릭해서 이름 바꾸기">${esc(w.title||'제목 없는 작품')}</b></div><div class="dhead"><span>문서 목록</span><button class="adddoc" data-a="adddoc" data-w="${w.id}" title="새 문서" aria-label="새 문서">${ic('plus')}</button></div>`;
     const PEN='';
     const docRow=(m,c,inG)=>`<li><div draggable="true" class="row crow${inG?' ing':''}${c.id===S.cur.c?' on':''}" data-k="c" data-id="${c.id}" data-m="${m.id}" data-w="${w.id}">${DOCI}<span class="nm" data-a="openc" tabindex="0">${esc(c.title||'제목 없음')}</span><span class="acts">${PEN}<button data-a="del" title="문서 삭제" aria-label="문서 삭제">${ic('trash')}</button></span></div></li>`;
     const list=m=>{let o='',i=0;const ch=m.chapters;
@@ -1518,7 +1524,7 @@ function applyEdStyle(){
   const tw=Math.max(40,W-mi-mo),th=Math.max(40,H-mt-mb),npl=Math.max(1,Math.floor((th-fs)/lh)+1),hl=(lh-fs)/2;
   const aw=ep.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-8,ah=ep.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-56;
   const z=Math.max(.6,Math.min(1.6,aw/W,ah/H));
-  Object.assign(EG,{z,W,H,fs,lh,mt,mb,mi,mo,tw,th,npl,cw:tw*z,g:48});
+  Object.assign(EG,{z,W,H,fs,lh,mt,mb,mi,mo,tw,th,npl,cw:tw*z,g:48});ta.style.setProperty('--ps',((+L.ps||0)*lh*z)+'px');
   sh.style.cssText=`width:${W*z}px;height:${H*z}px`;
   const cl=$('#clip');cl.style.top=(mt-hl)*z+'px';cl.style.width=tw*z+'px';cl.style.height=(npl*lh*z+1)+'px';
   $('#flow').style.cssText=`column-width:${tw*z}px;column-gap:${EG.g}px;width:${tw*z}px`;
@@ -1703,7 +1709,7 @@ function stats(chOnly){
 const SPEC=[
   {g:'판형'},{k:'size',l:'판형',o:Object.entries(SIZES).map(([k,v])=>[k,v[1]?`${v[0]} (${v[1]}×${v[2]})`:v[0]])},{two:[{k:'w',l:'가로',u:'mm',min:60,max:420,st:1},{k:'h',l:'세로',u:'mm',min:80,max:600,st:1}]},
   {g:'여백'},{two:[{k:'mt',l:'위',u:'mm',min:0,max:80,st:.5},{k:'mb',l:'아래',u:'mm',min:0,max:80,st:.5}]},{two:[{k:'mi',l:'안쪽',u:'mm',min:0,max:80,st:.5},{k:'mo',l:'바깥쪽',u:'mm',min:0,max:80,st:.5}]},
-  {g:'본문'},{k:'font',l:'글꼴',o:FONTS},{k:'fs',l:'글자 크기',u:'pt',min:6,max:20,st:.25},{k:'lh',l:'줄 간격',u:'%',min:100,max:300,st:5},{k:'ls',l:'자간',u:'%',min:-15,max:20,st:1},{k:'ind',l:'첫 줄 들여쓰기',u:'자',min:0,max:4,st:.5},
+  {g:'본문'},{k:'font',l:'글꼴',o:FONTS},{k:'fs',l:'글자 크기',u:'pt',min:6,max:20,st:.25},{k:'lh',l:'줄 간격',u:'%',min:100,max:300,st:5},{k:'ps',l:'문단 간격',u:'줄',min:0,max:3,st:.25},{k:'ls',l:'자간',u:'%',min:-15,max:20,st:1},{k:'ind',l:'첫 줄 들여쓰기',u:'자',min:0,max:4,st:.5},
   {k:'justify',l:'정렬',o:[['1','양쪽 정렬'],['0','왼쪽 정렬']]},{k:'wrap',l:'줄 바꿈',o:[['word','어절 단위'],['char','글자 단위']]},
   {g:'장 시작'},{k:'drop',l:'간지 제목 위치',u:'%',min:0,max:70,st:1},{k:'label',l:'장 번호',o:[['num','01'],['kor','제1장, 제2장'],['none','표시 안 함']]},{k:'recto',l:'시작 쪽',o:[['0','다음 쪽부터'],['1','항상 오른쪽(홀수) 쪽']]},
   {g:'쪽 번호'},{k:'folio',l:'쪽 번호',o:[['outer','바깥쪽'],['center','가운데'],['none','표시 안 함']]}
@@ -1715,7 +1721,14 @@ function fontOpts(cur){
     (all.includes(cur)?'':`<option value="${esc(cur)}" selected>${esc(cur)} (이 기기에 없음)</option>`)+
     `<option value="__add">+ 내 글꼴 추가…</option>`;
 }
-function fontSel(){const m=M_(),s=$('#fSel');if(!s)return;if(!m){s.innerHTML='';return}s.innerHTML=fontOpts(m.layout.font)}
+function fontSel(){const m=M_(),s=$('#fSel');if(!s)return;if(!m){s.innerHTML='';return}s.innerHTML=fontOpts(m.layout.font);
+  const l=$('#lhSel');if(l){const v=+m.layout.lh,opts=[130,140,150,160,170,180,190,200,220,250];if(!opts.includes(v))opts.push(v);opts.sort((a,b)=>a-b);
+    l.innerHTML=opts.map(x=>`<option value="${x}"${x===v?' selected':''}>행간 ${x}%</option>`).join('')}
+  const q=$('#psSel');if(q){const v=+m.layout.ps||0,opts=[0,.25,.5,.75,1,1.5,2];if(!opts.includes(v))opts.push(v);opts.sort((a,b)=>a-b);
+    const lab=x=>x===0?'문단 간격 0':`문단 간격 ${({.25:'¼',.5:'½',.75:'¾',1.5:'1½'})[x]||x}줄`;
+    q.innerHTML=opts.map(x=>`<option value="${x}"${x===v?' selected':''}>${lab(x)}</option>`).join('')}}
+$('#psSel')&&$('#psSel').addEventListener('change',e=>{const m=M_();if(!m)return;m.layout.ps=+e.target.value;afterLay()});
+$('#lhSel')&&$('#lhSel').addEventListener('change',e=>{const m=M_();if(!m)return;m.layout.lh=+e.target.value;afterLay()});
 function field(f,L){
   if(f.k==='font')return `<div class="fr"><label for="f_font">${f.l}</label><select id="f_font" data-k="font">${fontOpts(L.font)}</select></div>`;
   if(f.o)return `<div class="fr"><label for="f_${f.k}">${f.l}</label><select id="f_${f.k}" data-k="${f.k}">${f.o.map(([v,t])=>`<option value="${v}"${String(L[f.k])===v?' selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
