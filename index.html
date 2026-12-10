@@ -1057,7 +1057,7 @@ function paginate(w,m){
   const DOC=isDocW(w);let gi=0,prevG=null;
   m.chapters.forEach((c,ci)=>{
     const GG=DOC?null:grpOf(m,c),newG=!!GG&&c.g!==prevG;prevG=GG?c.g:null;
-    if(!newG){np(c);pg.open=true}else{gi++;
+    if(!newG){np(c);pg.open=true;if(!DOC){row=bodyRow(th,lh);if(row>=npl)row=0}}else{gi++;
     np(c);if(L.recto==='1'&&pages.length%2===0){pg.blank=true;np(c)}
     pg.open=true;pg.div=true;pg.g=GG.id;
     {const ls=fs*.85,ts=fs*1.7,es=fs*.85,dv={};let y=th*L.drop/100;
@@ -1529,7 +1529,7 @@ function applyEdStyle(){
   const cl=$('#clip');cl.style.top=(mt-hl)*z+'px';cl.style.width=tw*z+'px';cl.style.height=(npl*lh*z+1)+'px';
   $('#flow').style.cssText=`column-width:${tw*z}px;column-gap:${EG.g}px;width:${tw*z}px`;
   ta.style.fontSize=fs*z+'px';ta.style.lineHeight=lh/fs;ta.style.marginTop='';
-  {let r=firstInGrp(m,C_())?bodyRow(th,lh):0;if(r>=npl)r=0;$('#cgap').style.height=r*lh*z+'px'}
+  {let r=isDocW(W_())?0:bodyRow(th,lh);if(r>=npl)r=0;$('#cgap').style.height=r*lh*z+'px'}
   if($('#spage').hidden)setCol(wk);else if(R&&R.pages[wpg])showStatic(wpg);
   fontSel();$('#tJ').setAttribute('aria-pressed',L.justify==='1');$('#tI').setAttribute('aria-pressed',+L.ind>0);
 }
