@@ -42,6 +42,18 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <style>
 .hrow .hedit{cursor:default}
 .hnew{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#wstrip .th small{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px}
+#wstrip .th{max-width:92px}
+::highlight(fnd){background-color:rgba(255,214,102,.55)}
+::highlight(fndc){background-color:rgba(255,140,40,.8)}
+.edc{position:relative}
+.fbar{position:absolute;top:62px;right:20px;z-index:30;display:flex;align-items:center;gap:6px;padding:8px;border:1.5px solid var(--edge);border-radius:12px;background:var(--card);box-shadow:0 14px 30px -14px rgba(40,50,60,.45)}
+.fbar input[type=text]{width:150px;height:32px;border:1.5px solid var(--edge);border-radius:8px;background:#fff;padding:0 9px;font:500 13.5px var(--ui);color:var(--ink);outline:none}
+.fbar button{height:32px;min-width:32px;padding:0 9px;border:1.5px solid var(--edge);border-radius:8px;background:var(--soft);color:var(--ink);font:600 12.5px var(--ui);display:grid;place-items:center;cursor:pointer}
+.fbar button:hover{background:var(--dark);color:#fff}
+.fbar #fcnt{min-width:42px;text-align:center;font:600 12px var(--ui);color:var(--mute);font-variant-numeric:tabular-nums}
+.fbar label{display:flex;align-items:center;gap:4px;font:600 12px var(--ui);color:var(--mute);white-space:nowrap}
+.fbar .fsep{width:1.5px;height:22px;background:var(--line)}
 .etb .tb{width:34px;min-width:34px;padding:0!important;justify-content:center}
 .etb .tb .fx{font-size:15px;line-height:1;font-weight:700;text-decoration-thickness:1.5px}
 .etb .tb i.fx{font-weight:700}
@@ -336,6 +348,15 @@ b.pname{display:block;font:800 17px/1.2 var(--ui);color:var(--ink);background:no
         <button class="tgl tb" id="tS" aria-pressed="true" title="쪽 목록" aria-label="쪽 목록"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="14" width="5" height="6" rx="1"/><rect x="10" y="14" width="5" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/><path d="M3 4h18v7H3z"/></svg></button>
         <a class="tgl tb nw" href="#" target="_blank" rel="noopener" title="새 창에서 책 보기" aria-label="새 창에서 책 보기"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg></a>
       </div>
+    <div class="fbar" id="fbar" hidden role="search">
+      <input type="text" id="fq" placeholder="찾기" spellcheck="false" autocomplete="off"><span id="fcnt">0</span>
+      <button id="fprev" title="이전 (Shift+Enter)" aria-label="이전">↑</button><button id="fnext" title="다음 (Enter)" aria-label="다음">↓</button>
+      <span class="fsep"></span>
+      <input type="text" id="fr" placeholder="바꿀 말" spellcheck="false" autocomplete="off">
+      <button id="frep" title="바꾸기">바꾸기</button><button id="frall" title="모두 바꾸기">모두</button>
+      <label title="이 원고의 모든 문서에서 모두 바꾸기"><input type="checkbox" id="fall">원고 전체</label>
+      <button id="fx" title="닫기 (Esc)" aria-label="닫기">✕</button>
+    </div>
     <div class="edp" id="edp">
       <div class="wpage">
         <div class="spw"><div class="spage" id="spage" hidden></div><div class="dvo" id="dvo" hidden><input id="ct" placeholder="챕터 제목" autocomplete="off" spellcheck="false"></div></div>
@@ -1242,8 +1263,12 @@ function updNav(){
   else{const ri=scrRows.findIndex(r=>r.includes(cp));$('#prev').disabled=ri<=0;$('#next').disabled=ri>=scrRows.length-1}
   markStrip($('#strip'),cp);
 }
+function stripLab(i){const p=R.pages[i];if(!p)return String(i+1);
+  if(p.div){const m=M_(),G=m&&(m.groups||[]).find(g=>g.id===p.g);return (G&&G.title)||'챕터'}
+  if(!p.ch||p.blank)return String(i+1);let k=0;for(let j=0;j<=i;j++){const q=R.pages[j];if(q.ch===p.ch&&!q.div&&!q.blank)k++}
+  return `[${k}] ${p.ch.title||'제목 없음'}`}
 function buildStrip(sp=$('#strip'),c=cols(),page=cp){
-  const key=R,sig=c+':'+R.pages.map(p=>(p.div?'d':p.blank?'b':'')+(p.ch?p.ch.id:'')+(p.div&&p.dv?'|'+((M_()&&(M_().groups||[]).find(g=>g.id===p.g))||{}).title:'')).join(',')+':'+JSON.stringify(R.L)+':'+(M_()&&M_().id);
+  const key=R,sig=c+':'+R.pages.map(p=>(p.div?'d':p.blank?'b':'')+(p.ch?p.ch.id+'~'+(p.ch.title||''):'')+(p.div&&p.dv?'|'+((M_()&&(M_().groups||[]).find(g=>g.id===p.g))||{}).title:'')).join(',')+':'+JSON.stringify(R.L)+':'+(M_()&&M_().id);
   if(sp._key!==key&&sp._sig===sig){
     sp._key=key;const cur=C_();
     sp.querySelectorAll('canvas').forEach(cv=>{const i=+cv.dataset.i,p=R.pages[i];if(!cv.dataset.done)return;if(mode==='write'&&p&&p.ch!==cur)return;drawPage(cv.getContext('2d'),R,i,cv.width/R.G.W)});
@@ -1251,7 +1276,7 @@ function buildStrip(sp=$('#strip'),c=cols(),page=cp){
   if(sp._key!==key||sp.dataset.c!==String(c)){
     sp._key=key;sp._sig=sig;sp.dataset.c=c;
     const G=R.G,hh=c===1?78:62,w=Math.round(G.W/G.H*hh),dpr=Math.min(2,devicePixelRatio||1);
-    sp.innerHTML=rowsOf(c).map(r=>{const ps=r.filter(has);return `<button class="th" data-ps="${ps.join(',')}" aria-label="${ps.map(x=>x+1).join('–')}쪽"><span class="tp">${r.map(i=>has(i)?`<canvas data-i="${i}" width="${Math.round(w*dpr)}" height="${Math.round(hh*dpr)}" style="width:${w}px;height:${hh}px"></canvas>`:(c===2?`<i style="width:${w}px;height:${hh}px"></i>`:'')).join('')}</span><small>${ps.map(x=>x+1).join('–')}</small></button>`}).join('');
+    sp.innerHTML=rowsOf(c).map(r=>{const ps=r.filter(has);return `<button class="th" data-ps="${ps.join(',')}" aria-label="${ps.map(x=>x+1).join('–')}쪽"><span class="tp">${r.map(i=>has(i)?`<canvas data-i="${i}" width="${Math.round(w*dpr)}" height="${Math.round(hh*dpr)}" style="width:${w}px;height:${hh}px"></canvas>`:(c===2?`<i style="width:${w}px;height:${hh}px"></i>`:'')).join('')}</span><small${c===1?` title="${ps.map(x=>x+1).join('–')}쪽"`:''}>${c===1&&ps.length===1?esc(stripLab(ps[0])):ps.map(x=>x+1).join('–')}</small></button>`}).join('');
     if(sp._io)sp._io.disconnect();
     sp._io=new IntersectionObserver(es=>{for(const e of es){const cv=e.target;if(e.isIntersecting&&!cv.dataset.done&&R===sp._key){cv.dataset.done=1;drawPage(cv.getContext('2d'),R,+cv.dataset.i,cv.width/G.W)}}},{root:sp,rootMargin:'0px 400px'});
     sp.querySelectorAll('canvas').forEach(x=>sp._io.observe(x));
@@ -1413,7 +1438,7 @@ $('#tree').addEventListener('click',async e=>{
   if(k==='c'){
     const m=findM(w,row.dataset.m),i=m.chapters.findIndex(c=>c.id===id),c=m.chapters[i];
     if(a==='ren')return rename(row,c);
-    if(a==='openc'){S.cur={w:w.id,m:m.id,c:c.id};pendingDiv=c.id;if(mode!=='write')setMode('write');openCur();return}
+    if(a==='openc'){const same=S.cur.c===c.id;S.cur={w:w.id,m:m.id,c:c.id};pendingDiv=null;if(mode!=='write')setMode('write');if(same&&!$('#spage').hidden){const l=chList();if(l.length)showWritePage(l[0],true);renderTree();return}openCur();return}
     if(a==='up'||a==='down'){const j=i+(a==='up'?-1:1);if(j<0||j>=m.chapters.length)return;[m.chapters[i],m.chapters[j]]=[m.chapters[j],m.chapters[i]];touchMeta();renderTree();relayoutSoon(20);return}
     if(a==='del'){if(!await ask('이 문서를 삭제할까요?',`‘${c.title||'제목 없음'}’ 문서의 본문(${fmt(cnt(B[c.id]||'').a)}자)이 지워집니다.`,'삭제',true))return;
       m.chapters.splice(i,1);dirty.del.add(c.id);delete B[c.id];cleanGroups(m);if(!m.chapters.length){const n={id:uid(),title:'새 문서'};m.chapters.push(n);B[n.id]='';dirty.ch.add(n.id)}touchMeta();openCur();return}
@@ -1624,6 +1649,7 @@ function loadEditor(){
   else{lastCaret={pi:0,off:0};wk=0}
   edCh=c?c.id:null;$('#spage').hidden=true;$('#dvo').hidden=true;$('#sheet').hidden=false;setCol(wk);
   repSel=null;clearHL();repSoon();fnSoon(50);
+  try{if(fOpen())fFind()}catch(e){}
 }
 const afterLay=()=>{touchMeta();buildForm();applyEdStyle();relayoutSoon(20)};
 $('#tJ').onclick=()=>{const m=M_();if(!m)return;m.layout.justify=m.layout.justify==='1'?'0':'1';afterLay()};
@@ -2005,6 +2031,42 @@ $('#tF').onclick=()=>{
   if(s.modify){s.modify('move','backward','character');s.modify('move','backward','character');s.modify('extend','backward','character');s.modify('extend','backward','character')}
 };
 
+/* ---------- find & replace ---------- */
+let fM=[],fI=0,fT;
+const fOpen=()=>!$('#fbar').hidden;
+function fClear(){if(HL){CSS.highlights.delete('fnd');CSS.highlights.delete('fndc')}}
+function fFind(keep){
+  const q=$('#fq').value;fM=[];if(!keep)fI=0;
+  if(q){const t=stripMK(getText()).toLowerCase(),qq=q.toLowerCase();let i=0;while((i=t.indexOf(qq,i))>=0){fM.push([i,i+qq.length]);i+=qq.length}}
+  if(fI>=fM.length)fI=Math.max(0,fM.length-1);fShow(false);
+}
+function fShow(go){
+  $('#fcnt').textContent=fM.length?`${fI+1}/${fM.length}`:($('#fq').value?'없음':'0');
+  if(!HL)return;const rs=fM.map(([a,b])=>mkRange(a,b)).filter(Boolean);
+  if(rs.length){CSS.highlights.set('fnd',new Highlight(...rs));CSS.highlights.set('fndc',new Highlight(rs[fI]||rs[0]))}else fClear();
+  if(go&&rs[fI]){if(!$('#spage').hidden)setCol(wk);const k=colOfRect(rs[fI].getBoundingClientRect());if(k!==wk)setCol(k)}
+}
+function fStep(d){if(!fM.length)return;fI=(fI+d+fM.length)%fM.length;fShow(true)}
+function fReplaceAt(i,rep){const r=mkRange(fM[i][0],fM[i][1]);if(!r)return false;const s=getSelection();s.removeAllRanges();s.addRange(r);
+  replBusy=true;try{if(rep)document.execCommand('insertText',false,rep);else document.execCommand('delete')}finally{replBusy=false}return true}
+function fOpenBar(){if(mode!=='write'||!C_())return;const b=$('#fbar');b.hidden=false;const sel=String(getSelection()||'').trim();if(sel&&sel.length<60&&!sel.includes('\n'))$('#fq').value=sel;$('#fq').focus();$('#fq').select();fFind()}
+function fCloseBar(){$('#fbar').hidden=true;fClear();fM=[]}
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key.toLowerCase()==='f'||e.key.toLowerCase()==='h')&&mode==='write'){e.preventDefault();fOpenBar();if(e.key.toLowerCase()==='h')setTimeout(()=>$('#fr').focus(),0);return}
+  if(e.key==='Escape'&&fOpen()&&$('#modal').hidden){fCloseBar();return}
+},true);
+$('#fq').addEventListener('input',()=>{clearTimeout(fT);fT=setTimeout(()=>fFind(),120)});
+$('#fq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fStep(e.shiftKey?-1:1)}});
+$('#fr').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#frep').click()}});
+$('#fnext').onclick=()=>fStep(1);$('#fprev').onclick=()=>fStep(-1);$('#fx').onclick=fCloseBar;
+$('#frep').onclick=()=>{if(!fM.length)return;const i=fI;if(fReplaceAt(i,$('#fr').value)){fFind(true);fShow(true)}};
+$('#frall').onclick=()=>{
+  const q=$('#fq').value,rep=$('#fr').value;if(!q)return;let n=0;
+  if(fM.length){for(let i=fM.length-1;i>=0;i--)if(fReplaceAt(i,rep))n++}
+  if($('#fall').checked){const m=M_(),cur=C_();if(m)m.chapters.forEach(c=>{if(c===cur)return;const t=B[c.id]||'';const parts=t.split(q);if(parts.length>1){n+=parts.length-1;B[c.id]=parts.join(rep);touchCh(c.id)}})}
+  fFind();relayoutSoon(50);toast(n?`${n}곳을 바꿨어요`:'바꿀 곳이 없어요');
+};
+ta.addEventListener('input',()=>{if(fOpen()){clearTimeout(fT);fT=setTimeout(()=>fFind(true),200)}});
 /* ---------- files ---------- */
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
 let DL;
