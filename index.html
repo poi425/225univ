@@ -1603,6 +1603,7 @@ $('#pFile').onchange=async e=>{
 };
 function renderHome(){
   renderProf();
+  if($('#hgrid .hren'))return;
   $('#hgrid').innerHTML=S.works.map(w=>{let ch=0,ca=0;w.manus.forEach(m=>m.chapters.forEach(c=>{ch++;ca+=cnt(B[c.id]||'').a}));
     const cv=COV[w.id];
     return `<div class="hrow${w.id===S.cur.w?' cur':''}" data-w="${w.id}">
@@ -1622,7 +1623,7 @@ $('#hgrid').addEventListener('click',e=>{
   if(a==='edit'){const w=findW(id);if(!w)return;const hm=row.querySelector('.hmain');const box=document.createElement('div');box.className='hmain hedit';
     box.innerHTML=`<input class="hren" maxlength="80" spellcheck="false"><small>Enter로 저장 · Esc로 취소</small>`;const inp=box.querySelector('input');inp.value=w.title||'';
     hm.replaceWith(box);row.querySelector('.hact').classList.remove('hic');row.querySelector('.hact').innerHTML='<button class="go" data-a="esave">저장</button><button data-a="ecancel">취소</button>';inp.focus();inp.select();
-    let done=false;const fin=ok=>{if(done)return;done=true;if(ok){const v=inp.value.trim();if(v&&v!==w.title){w.title=v;touchMeta()}}renderHome();renderTree();crumbs()};
+    let done=false;const fin=ok=>{if(done)return;done=true;if(ok){const v=inp.value.trim();if(v&&v!==w.title){w.title=v;touchMeta()}}inp.remove();renderHome();renderTree();crumbs()};
     row._fin=fin;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fin(true)}if(e.key==='Escape')fin(false)};
     inp.onblur=e=>{if(e.relatedTarget&&row.contains(e.relatedTarget))return;fin(true)};return}
   if(a==='esave'){row._fin&&row._fin(true);return}
